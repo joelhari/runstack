@@ -14,6 +14,8 @@ export interface AggregatedActivityRecord {
   heartRate: AggregatedValue;
   speed: AggregatedValue;
   distance: AggregatedValue;
+  paceT: AggregatedValue;
+  paceD: AggregatedValue;
   cadence: AggregatedValue;
   power: AggregatedValue;
   temperature: AggregatedValue;

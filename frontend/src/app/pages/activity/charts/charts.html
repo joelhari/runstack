@@ -9,7 +9,7 @@
     [yAxisPipe]="decimalPipe"
     [yAxisPipeArgs]="['1.0-0']"
   />
-  <app-activity-record-chart
+  <!-- <app-activity-record-chart
     [activityId]="activity().id"
     axis="time"
     color="danger"
@@ -18,8 +18,18 @@
     yField="heartRate"
     [yAxisPipe]="decimalPipe"
     [yAxisPipeArgs]="['1.0-0']"
-  />
+  /> -->
   <app-activity-record-chart
+    [activityId]="activity().id"
+    axis="distance"
+    color="primary"
+    [to]="activity().distance * 1000"
+    title="Power by time"
+    yField="power"
+    [yAxisPipe]="decimalPipe"
+    [yAxisPipeArgs]="['1.0-0']"
+  />
+  <!-- <app-activity-record-chart
     [activityId]="activity().id"
     axis="time"
     color="primary"
@@ -32,8 +42,8 @@
     [yAxisPipeArgs]="['1.0-0']"
     [yAxisPipe2]="decimalPipe"
     [yAxisPipeArgs2]="['1.0-0']"
-  />
-  <app-activity-record-chart
+  /> -->
+  <!-- <app-activity-record-chart
     [activityId]="activity().id"
     axis="time"
     color="primary"
@@ -42,8 +52,8 @@
     yField="temperature"
     [yAxisPipe]="decimalPipe"
     [yAxisPipeArgs]="['1.0-0']"
-  />
-  <app-activity-record-chart
+  /> -->
+  <!-- <app-activity-record-chart
     [activityId]="activity().id"
     axis="time"
     color="primary"
@@ -52,5 +62,41 @@
     yField="groundContactTimeMs"
     [yAxisPipe]="decimalPipe"
     [yAxisPipeArgs]="['1.0-0']"
+  /> -->
+  <!-- <app-activity-record-chart
+    [activityId]="activity().id"
+    axis="time"
+    color="primary"
+    [to]="activity().duration"
+    title="Time-window pace by time"
+    yField="paceT"
+    [yAxisPipe]="durationPipe"
+  /> -->
+  <!-- <app-activity-record-chart
+    [activityId]="activity().id"
+    axis="time"
+    color="primary"
+    [to]="activity().duration"
+    title="Distance-window pace by time"
+    yField="paceD"
+    [yAxisPipe]="durationPipe"
+  /> -->
+  <app-activity-record-chart
+    [activityId]="activity().id"
+    axis="distance"
+    color="primary"
+    [to]="activity().distance * 1000"
+    title="Time-window pace by distance"
+    yField="paceT"
+    [yAxisPipe]="durationPipe"
   />
+  <!-- <app-activity-record-chart
+    [activityId]="activity().id"
+    axis="distance"
+    color="primary"
+    [to]="activity().distance * 1000"
+    title="Distance-window pace by distance"
+    yField="paceD"
+    [yAxisPipe]="durationPipe"
+  /> -->
 </div>

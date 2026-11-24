@@ -36,6 +36,7 @@ export class ActivityRecordChart {
   readonly to = input.required<number>();
   readonly maxPoints = input(500);
   readonly title = input.required<string>();
+  readonly showAverageInTitle = input(false);
   readonly yField = input.required<AggregatedActivityRecordValueField>();
   readonly yField2 = input<AggregatedActivityRecordValueField | ''>('');
   readonly yAxisPipe = input<PipeTransform | null>(null);
@@ -85,7 +86,23 @@ export class ActivityRecordChart {
     field: AggregatedActivityRecordValueField | '',
   ): number {
     if (!field) return 0;
-    return Math.max(0, ...records.points.map((record) => record[field].maximum ?? 0));
+    const maximum = Math.max(0, ...records.points.map((record) => record[field].average ?? 0));
+    return maximum * 1.05;
+  }
+
+  protected formattedAverages(records: AggregatedActivityRecords): string[] {
+    if (!this.showAverageInTitle()) return [];
+    const fields = [this.yField(), this.yField2()].filter(
+      (field): field is AggregatedActivityRecordValueField => field !== '',
+    );
+    const averages = fields.flatMap((field) => {
+      const values = records.points
+        .map((record) => record[field].average)
+        .filter((value): value is number => value !== null);
+      if (!values.length) return [];
+      return [values.reduce((sum, value) => sum + value, 0) / values.length];
+    });
+    return averages.map((average) => this.durationPipe.transform(average));
   }
 
   protected xAxisPipe(): DurationPipe | KilometersPipe {
