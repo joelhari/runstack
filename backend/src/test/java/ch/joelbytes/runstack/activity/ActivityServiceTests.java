@@ -8,6 +8,7 @@ import static org.mockito.Mockito.when;
 import static org.mockito.ArgumentMatchers.any;
 
 import java.io.InputStream;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -139,12 +140,66 @@ class ActivityServiceTests {
     }
 
     @Test
+    void recalculatesTimePaceWithWindowInSeconds() {
+        ActivityRepository repository = mock(ActivityRepository.class);
+        Activity activity = activityWithPaceRecords();
+        when(repository.findById(42L)).thenReturn(Optional.of(activity));
+        ActivityService service = new ActivityService(repository, mock(FitActivityParser.class));
+
+        service.recalculatePace(42L, "time", 30);
+
+        assertThat(activity.getRecords().get(1).getPaceT()).isEqualTo(Duration.ofMinutes(5));
+        assertThat(activity.getRecords().get(1).getPaceD()).isNull();
+    }
+
+    @Test
+    void recalculatesDistancePaceWithWindowInMetres() {
+        ActivityRepository repository = mock(ActivityRepository.class);
+        Activity activity = activityWithPaceRecords();
+        when(repository.findById(42L)).thenReturn(Optional.of(activity));
+        ActivityService service = new ActivityService(repository, mock(FitActivityParser.class));
+
+        service.recalculatePace(42L, "distance", 100);
+
+        assertThat(activity.getRecords().get(1).getPaceD()).isEqualTo(Duration.ofMinutes(5));
+        assertThat(activity.getRecords().get(1).getPaceT()).isNull();
+    }
+
+    @Test
+    void rejectsInvalidPaceRecalculationParameters() {
+        ActivityRepository repository = mock(ActivityRepository.class);
+        when(repository.findById(42L)).thenReturn(Optional.of(new Activity()));
+        ActivityService service = new ActivityService(repository, mock(FitActivityParser.class));
+
+        assertThatThrownBy(() -> service.recalculatePace(42L, "other", 30))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
+                        exception -> assertThat(exception.getStatusCode())
+                                .isEqualTo(HttpStatus.BAD_REQUEST));
+        assertThatThrownBy(() -> service.recalculatePace(42L, "time", 0))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
+                        exception -> assertThat(exception.getStatusCode())
+                                .isEqualTo(HttpStatus.BAD_REQUEST));
+    }
+
+    @Test
     void importsAndSavesFitActivity() {
         ActivityRepository repository = mock(ActivityRepository.class);
         FitActivityParser parser = mock(FitActivityParser.class);
         MockMultipartFile file = new MockMultipartFile(
                 "file", "run.fit", "application/octet-stream", new byte[] { 1 });
         Activity parsed = new Activity();
+        ActivityRecord first = new ActivityRecord();
+        first.setRecordedAt(Instant.parse("2026-11-24T10:00:00Z"));
+        first.setDistance(0F);
+        ActivityRecord middle = new ActivityRecord();
+        middle.setRecordedAt(Instant.parse("2026-11-24T10:00:15Z"));
+        middle.setDistance(50F);
+        ActivityRecord last = new ActivityRecord();
+        last.setRecordedAt(Instant.parse("2026-11-24T10:00:30Z"));
+        last.setDistance(100F);
+        parsed.addRecord(first);
+        parsed.addRecord(middle);
+        parsed.addRecord(last);
         Activity saved = new Activity();
         when(parser.parse(any(InputStream.class))).thenReturn(parsed);
         when(repository.findByFitFileHash(any(String.class))).thenReturn(Optional.empty());
@@ -155,6 +210,8 @@ class ActivityServiceTests {
 
         assertThat(result).isSameAs(saved);
         assertThat(parsed.getFitFileHash()).hasSize(64);
+        assertThat(middle.getPaceT()).isEqualTo(Duration.ofMinutes(5));
+        assertThat(middle.getPaceD()).isEqualTo(Duration.ofMinutes(5));
         verify(repository).save(parsed);
     }
 
@@ -203,10 +260,46 @@ class ActivityServiceTests {
         verify(repository).save(existing);
     }
 
+    @Test
+    void exposesCalculatedPacesInAggregatedRecordsAsMillisecondsPerKilometre() {
+        ActivityRepository repository = mock(ActivityRepository.class);
+        Activity activity = new Activity();
+        ActivityRecord first = record(100, 140);
+        first.setPaceT(Duration.ofMinutes(5));
+        first.setPaceD(Duration.ofMinutes(4).plusSeconds(50));
+        ActivityRecord second = record(200, 160);
+        second.setPaceT(Duration.ofMinutes(5).plusSeconds(20));
+        second.setPaceD(Duration.ofMinutes(5));
+        activity.addRecord(first);
+        activity.addRecord(second);
+        when(repository.findById(42L)).thenReturn(Optional.of(activity));
+        ActivityService service = new ActivityService(repository, mock(FitActivityParser.class));
+
+        AggregatedActivityRecordDTO result = service.getActivityRecords(
+                42L, "distance", 0, 500, 1).points().getFirst();
+
+        assertThat(result.paceT()).isEqualTo(
+                new AggregatedValueDTO(310_000D, 300_000D, 320_000D, 2));
+        assertThat(result.paceD()).isEqualTo(
+                new AggregatedValueDTO(295_000D, 290_000D, 300_000D, 2));
+    }
+
     private ActivityRecord record(float distance, int heartRate) {
         ActivityRecord record = new ActivityRecord();
         record.setDistance(distance);
         record.setHeartRate(heartRate);
         return record;
+    }
+
+    private Activity activityWithPaceRecords() {
+        Activity activity = new Activity();
+        for (int index = 0; index < 3; index++) {
+            ActivityRecord record = new ActivityRecord();
+            record.setRecordedAt(Instant.parse("2026-11-24T10:00:00Z")
+                    .plusSeconds(index * 15L));
+            record.setDistance(index * 50F);
+            activity.addRecord(record);
+        }
+        return activity;
     }
 }

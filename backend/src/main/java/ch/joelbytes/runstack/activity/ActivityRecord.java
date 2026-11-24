@@ -1,6 +1,10 @@
 package ch.joelbytes.runstack.activity;
 
+import java.time.Duration;
 import java.time.Instant;
+
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -36,6 +40,15 @@ public class ActivityRecord {
 
     private Float speed;
     private Float distance;
+
+    @JdbcTypeCode(SqlTypes.INTERVAL_SECOND)
+    @Column(name = "pace_t", columnDefinition = "INTERVAL")
+    private Duration paceT;
+
+    @JdbcTypeCode(SqlTypes.INTERVAL_SECOND)
+    @Column(name = "pace_d", columnDefinition = "INTERVAL")
+    private Duration paceD;
+
     private Integer cadence;
     private Integer power;
     private Integer temperature;
@@ -99,6 +112,18 @@ public class ActivityRecord {
     }
     public void setDistance(Float distance) {
         this.distance = distance;
+    }
+    public Duration getPaceT() {
+        return paceT;
+    }
+    public void setPaceT(Duration paceT) {
+        this.paceT = paceT;
+    }
+    public Duration getPaceD() {
+        return paceD;
+    }
+    public void setPaceD(Duration paceD) {
+        this.paceD = paceD;
     }
     public Integer getCadence() {
         return cadence;

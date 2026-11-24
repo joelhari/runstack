@@ -2,6 +2,7 @@ package ch.joelbytes.runstack.activity;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
@@ -81,6 +82,17 @@ class ActivityControllerTests {
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody()).isSameAs(records);
+    }
+
+    @Test
+    void recalculatesAnActivityPace() {
+        ActivityService service = mock(ActivityService.class);
+        ActivityController controller = new ActivityController(new ActivityMapper(), service);
+
+        ResponseEntity<Void> response = controller.recalculatePace(42L, "time", 30);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+        verify(service).recalculatePace(42L, "time", 30);
     }
 
     @Test

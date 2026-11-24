@@ -62,6 +62,16 @@ public class ActivityController {
         return ResponseEntity.ok(activityService.getActivityRecords(id, axis, from, to, maxPoints));
     }
 
+    @PostMapping("/{id}/records/pace/{paceType}/recalculate")
+    public ResponseEntity<Void> recalculatePace(
+        @PathVariable long id,
+        @PathVariable String paceType,
+        @RequestParam double window
+    ) {
+        activityService.recalculatePace(id, paceType, window);
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ActivityDTO> importFitFile(@RequestPart("file") MultipartFile file) {
         Activity activity = activityService.importFitFile(file);

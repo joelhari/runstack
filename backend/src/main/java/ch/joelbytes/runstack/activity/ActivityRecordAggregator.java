@@ -67,6 +67,8 @@ final class ActivityRecordAggregator {
         private final ValueAccumulator heartRate = new ValueAccumulator();
         private final ValueAccumulator speed = new ValueAccumulator();
         private final ValueAccumulator distance = new ValueAccumulator();
+        private final ValueAccumulator paceT = new ValueAccumulator();
+        private final ValueAccumulator paceD = new ValueAccumulator();
         private final ValueAccumulator cadence = new ValueAccumulator();
         private final ValueAccumulator power = new ValueAccumulator();
         private final ValueAccumulator temperature = new ValueAccumulator();
@@ -82,6 +84,8 @@ final class ActivityRecordAggregator {
             add(heartRate, record, ActivityRecord::getHeartRate);
             add(speed, record, ActivityRecord::getSpeed);
             add(distance, record, ActivityRecord::getDistance);
+            addDuration(paceT, record, ActivityRecord::getPaceT);
+            addDuration(paceD, record, ActivityRecord::getPaceD);
             add(cadence, record, ActivityRecord::getCadence);
             add(power, record, ActivityRecord::getPower);
             add(temperature, record, ActivityRecord::getTemperature);
@@ -104,6 +108,8 @@ final class ActivityRecordAggregator {
                     heartRate.toDTO(),
                     speed.toDTO(),
                     distance.toDTO(),
+                    paceT.toDTO(),
+                    paceD.toDTO(),
                     cadence.toDTO(),
                     power.toDTO(),
                     temperature.toDTO(),
@@ -119,6 +125,16 @@ final class ActivityRecordAggregator {
             T value = getter.apply(record);
             if (value != null) {
                 accumulator.add(value.doubleValue());
+            }
+        }
+
+        private static void addDuration(
+                ValueAccumulator accumulator,
+                ActivityRecord record,
+                Function<ActivityRecord, Duration> getter) {
+            Duration value = getter.apply(record);
+            if (value != null) {
+                accumulator.add(value.toNanos() / 1_000_000D);
             }
         }
     }
