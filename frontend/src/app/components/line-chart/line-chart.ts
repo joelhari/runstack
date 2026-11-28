@@ -172,8 +172,11 @@ export class LineChart {
     const minX = this.minX();
     const maxX = this.validMaximum(minX, this.maxX());
     const backgroundValues = points.map((point) => point.y);
-    const minBackground = Math.min(...backgroundValues);
-    const maxBackground = this.validMaximum(minBackground, Math.max(...backgroundValues));
+    const minBackground = Math.min(...backgroundValues) * 0.95;
+    const maxBackground = this.validMaximum(
+      minBackground,
+      Math.max(0, ...backgroundValues) * 1.05,
+    );
     const line = points.map((point) => {
       const x = ((this.clamp(point.x, minX, maxX) - minX) / (maxX - minX)) * 100;
       const y = 100 - ((point.y - minBackground) / (maxBackground - minBackground)) * 50;

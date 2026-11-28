@@ -66,7 +66,7 @@ describe('LineChart', () => {
     const area = fixture.nativeElement.querySelector('.line-chart-background-area');
     expect(area.classList.contains('z-0')).toBe(true);
     expect(area.querySelector('polygon').getAttribute('points')).toBe(
-      '0,100 0,100 0,100 50,50 100,75 100,75 100,100',
+      '0,100 0,93.10344827586206 0,93.10344827586206 50,58.62068965517241 100,75.86206896551724 100,75.86206896551724 100,100',
     );
   });
 
@@ -81,7 +81,9 @@ describe('LineChart', () => {
     fixture.detectChanges();
 
     const polygon = fixture.nativeElement.querySelector('.line-chart-background-area polygon');
-    expect(polygon.getAttribute('points')).toBe('0,100 0,100 25,100 75,50 100,50 100,100');
+    expect(polygon.getAttribute('points')).toBe(
+      '0,100 0,93.10344827586206 25,93.10344827586206 75,58.62068965517241 100,58.62068965517241 100,100',
+    );
     expect('altitudeRecords' in component).toBe(false);
     expect('altitudeXField' in component).toBe(false);
   });

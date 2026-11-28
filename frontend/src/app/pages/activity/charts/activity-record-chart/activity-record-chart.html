@@ -4,47 +4,107 @@
       <figure class="records-figure d-flex flex-column flex-grow-0 flex-shrink-0 mb-4">
         <figcaption class="d-flex align-items-center justify-content-between gap-3 mb-2">
           <span class="fw-semibold">{{ chartTitle() }}</span>
-          <div class="btn-group btn-group-sm" role="group" aria-label="X-axis unit">
-            <button
-              type="button"
-              class="btn btn-outline-secondary"
-              [class.active]="selectedAxis() === 'distance'"
-              [attr.aria-pressed]="selectedAxis() === 'distance'"
-              (click)="selectAxis('distance')"
-            >
-              Distance
-            </button>
-            <button
-              type="button"
-              class="btn btn-outline-secondary"
-              [class.active]="selectedAxis() === 'time'"
-              [attr.aria-pressed]="selectedAxis() === 'time'"
-              (click)="selectAxis('time')"
-            >
-              Time
-            </button>
+          <div class="d-flex gap-2">
+            <div class="btn-group btn-group-sm" role="group" aria-label="X-axis unit">
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                [class.active]="selectedAxis() === 'distance'"
+                [attr.aria-pressed]="selectedAxis() === 'distance'"
+                (click)="selectAxis('distance')"
+              >
+                Distance
+              </button>
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                [class.active]="selectedAxis() === 'time'"
+                [attr.aria-pressed]="selectedAxis() === 'time'"
+                (click)="selectAxis('time')"
+              >
+                Time
+              </button>
+            </div>
+            <div class="dropdown">
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-secondary dropdown-toggle"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+              >
+                {{ selectedYLabel() }}
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end">
+                @for (option of yAxisOptions; track option.field) {
+                  <li>
+                    <button
+                      type="button"
+                      class="dropdown-item"
+                      [class.active]="selectedYField() === option.field"
+                      (click)="selectYField(option.field)"
+                    >
+                      {{ option.label }}
+                    </button>
+                  </li>
+                }
+              </ul>
+            </div>
+            <div class="dropdown">
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-secondary dropdown-toggle secondary-y-dropdown-toggle"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+              >
+                {{ selectedYLabel2() }}
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end secondary-y-dropdown-menu">
+                <li>
+                  <button
+                    type="button"
+                    class="dropdown-item"
+                    [class.active]="selectedYField2() === ''"
+                    (click)="selectYField2('')"
+                  >
+                    None
+                  </button>
+                </li>
+                @for (option of yAxisOptions; track option.field) {
+                  <li>
+                    <button
+                      type="button"
+                      class="dropdown-item"
+                      [class.active]="selectedYField2() === option.field"
+                      (click)="selectYField2(option.field)"
+                    >
+                      {{ option.label }}
+                    </button>
+                  </li>
+                }
+              </ul>
+            </div>
           </div>
         </figcaption>
         <app-line-chart
           class="flex-fill"
           [records]="chartRecords(records)"
-          [color]="color()"
-          [color2]="color2()"
+          [color]="selectedYColor()"
+          [color2]="selectedYColor2()"
           xField="x"
           yField="value"
-          [yField2]="yField2() ? 'value2' : ''"
+          [yField2]="selectedYField2() ? 'value2' : ''"
           [minX]="records.from"
           [maxX]="records.to"
           [xAxisPipe]="xAxisPipe()"
           [xAxisPipeArgs]="xAxisPipeArgs()"
-          [minY]="0"
-          [maxY]="chartMaxValue(records, yField())"
-          [yAxisPipe]="yAxisPipe()"
-          [yAxisPipeArgs]="yAxisPipeArgs()"
-          [minY2]="0"
-          [maxY2]="yField2() ? chartMaxValue(records, yField2()) : null"
-          [yAxisPipe2]="yAxisPipe2()"
-          [yAxisPipeArgs2]="yAxisPipeArgs2()"
+          [minY]="chartAxisMin(records, selectedYField())"
+          [maxY]="chartAxisMax(records, selectedYField())"
+          [yAxisPipe]="resolvedYAxisPipe()"
+          [yAxisPipeArgs]="resolvedYAxisPipeArgs()"
+          [minY2]="selectedYField2() ? chartAxisMin(records, selectedYField2()) : null"
+          [maxY2]="selectedYField2() ? chartAxisMax(records, selectedYField2()) : null"
+          [yAxisPipe2]="resolvedYAxisPipe2()"
+          [yAxisPipeArgs2]="resolvedYAxisPipeArgs2()"
         />
       </figure>
     } @else {
