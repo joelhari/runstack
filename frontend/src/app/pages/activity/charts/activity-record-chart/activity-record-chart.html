@@ -2,7 +2,29 @@
   @if (records$ | async; as records) {
     @if (records.points.length) {
       <figure class="records-figure d-flex flex-column flex-grow-0 flex-shrink-0 mb-4">
-        <figcaption class="fw-semibold mb-2">{{ title() }}</figcaption>
+        <figcaption class="d-flex align-items-center justify-content-between gap-3 mb-2">
+          <span class="fw-semibold">{{ chartTitle() }}</span>
+          <div class="btn-group btn-group-sm" role="group" aria-label="X-axis unit">
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              [class.active]="selectedAxis() === 'distance'"
+              [attr.aria-pressed]="selectedAxis() === 'distance'"
+              (click)="selectAxis('distance')"
+            >
+              Distance
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              [class.active]="selectedAxis() === 'time'"
+              [attr.aria-pressed]="selectedAxis() === 'time'"
+              (click)="selectAxis('time')"
+            >
+              Time
+            </button>
+          </div>
+        </figcaption>
         <app-line-chart
           class="flex-fill"
           [records]="chartRecords(records)"

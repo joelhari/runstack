@@ -1,6 +1,8 @@
 <div class="d-flex flex-column w-100 h-100 overflow-y-scroll scrollbar-width-none">
   <app-activity-record-chart
     [activityId]="activity().id"
+    [activityDistance]="activity().distance * 1000"
+    [activityDuration]="activity().duration"
     axis="distance"
     color="danger"
     [to]="activity().distance * 1000"
@@ -11,6 +13,8 @@
   />
   <!-- <app-activity-record-chart
     [activityId]="activity().id"
+    [activityDistance]="activity().distance * 1000"
+    [activityDuration]="activity().duration"
     axis="time"
     color="danger"
     [to]="activity().duration"
@@ -21,6 +25,8 @@
   /> -->
   <app-activity-record-chart
     [activityId]="activity().id"
+    [activityDistance]="activity().distance * 1000"
+    [activityDuration]="activity().duration"
     axis="distance"
     color="primary"
     [to]="activity().distance * 1000"
@@ -83,6 +89,8 @@
   /> -->
   <app-activity-record-chart
     [activityId]="activity().id"
+    [activityDistance]="activity().distance * 1000"
+    [activityDuration]="activity().duration"
     axis="distance"
     color="primary"
     [to]="activity().distance * 1000"

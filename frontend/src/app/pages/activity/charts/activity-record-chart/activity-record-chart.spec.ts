@@ -44,6 +44,8 @@ describe('ActivityRecordChart', () => {
     fixture = TestBed.createComponent(ActivityRecordChart);
     fixture.componentRef.setInput('activityId', 42);
     fixture.componentRef.setInput('axis', 'time');
+    fixture.componentRef.setInput('activityDistance', 10_000);
+    fixture.componentRef.setInput('activityDuration', 3_600_000);
     fixture.componentRef.setInput('color', 'danger');
     fixture.componentRef.setInput('to', 3_600_000);
     fixture.componentRef.setInput('title', 'Heart rate by time');
@@ -71,11 +73,26 @@ describe('ActivityRecordChart', () => {
     expect(chart.color2()).toBe('primary');
     expect(chart.minX()).toBe(0);
     expect(chart.maxX()).toBe(3_600_000);
-    expect(chart.maxY()).toBe(160);
-    expect(chart.maxY2()).toBe(290);
+    expect(chart.maxY()).toBe(147);
+    expect(chart.maxY2()).toBe(283.5);
     expect(chart.yAxisPipe()).toBe(yAxisPipe);
     expect(chart.yAxisPipeArgs()).toEqual(['primary-argument']);
     expect(chart.yAxisPipe2()).toBe(yAxisPipe2);
     expect(chart.yAxisPipeArgs2()).toEqual(['secondary-argument']);
+  });
+
+  it('switches the x-axis between time and distance', async () => {
+    const buttons = fixture.nativeElement.querySelectorAll('.btn-group button');
+    expect(buttons[1].classList.contains('active')).toBe(true);
+
+    buttons[0].click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(buttons[0].classList.contains('active')).toBe(true);
+    expect(getRecords).toHaveBeenCalledWith(42, 'distance', 0, 10_000, 500);
+    expect(fixture.nativeElement.querySelector('figcaption').textContent).toContain(
+      'Heart rate by distance',
+    );
   });
 });

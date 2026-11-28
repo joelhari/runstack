@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, inject, input, PipeTransform } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, PipeTransform } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { combineLatest, of, shareReplay, switchMap } from 'rxjs';
 import { LineChart } from '../../../../components/line-chart/line-chart';
@@ -31,6 +31,8 @@ export class ActivityRecordChart {
 
   readonly activityId = input.required<number>();
   readonly axis = input.required<RecordAxis>();
+  readonly activityDistance = input<number | null>(null);
+  readonly activityDuration = input<number | null>(null);
   readonly color = input('primary');
   readonly color2 = input('secondary');
   readonly from = input(0);
@@ -47,12 +49,22 @@ export class ActivityRecordChart {
 
   protected readonly durationPipe = new DurationPipe();
   protected readonly kilometersPipe = new KilometersPipe();
+  protected readonly selectedAxis = linkedSignal<RecordAxis>(() => this.axis());
+  protected readonly chartTitle = computed(() =>
+    this.title().replace(/ by (distance|time)$/i, ` by ${this.selectedAxis()}`),
+  );
+  private readonly selectedTo = computed(() => {
+    if (this.selectedAxis() === 'distance') {
+      return this.activityDistance() ?? (this.axis() === 'distance' ? this.to() : 0);
+    }
+    return this.activityDuration() ?? (this.axis() === 'time' ? this.to() : 0);
+  });
 
   protected readonly records$ = combineLatest([
     toObservable(this.activityId),
-    toObservable(this.axis),
+    toObservable(this.selectedAxis),
     toObservable(this.from),
-    toObservable(this.to),
+    toObservable(this.selectedTo),
     toObservable(this.maxPoints),
   ]).pipe(
     switchMap(([activityId, axis, from, to, maxPoints]) => {
@@ -115,10 +127,14 @@ export class ActivityRecordChart {
   }
 
   protected xAxisPipe(): DurationPipe | KilometersPipe {
-    return this.axis() === 'distance' ? this.kilometersPipe : this.durationPipe;
+    return this.selectedAxis() === 'distance' ? this.kilometersPipe : this.durationPipe;
   }
 
   protected xAxisPipeArgs(): readonly unknown[] {
-    return this.axis() === 'distance' ? [1] : [true];
+    return this.selectedAxis() === 'distance' ? [1] : [true];
+  }
+
+  protected selectAxis(axis: RecordAxis): void {
+    this.selectedAxis.set(axis);
   }
 }
