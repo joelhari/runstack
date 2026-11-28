@@ -14,6 +14,7 @@ import { ActivityService } from '../../../../services/activity.service';
 type RecordAxis = 'distance' | 'time';
 
 interface ChartRecord {
+  altitude?: number;
   x: number;
   value: number;
   value2?: number;
@@ -77,7 +78,15 @@ export class ActivityRecordChart {
       const value = record[field].average;
       if (value === null) return [];
       const value2 = field2 ? record[field2].average : null;
-      return [{ x: record.x, value, ...(value2 === null ? {} : { value2 }) }];
+      const altitude = record.altitude?.average ?? null;
+      return [
+        {
+          x: record.x,
+          value,
+          ...(altitude === null ? {} : { altitude }),
+          ...(value2 === null ? {} : { value2 }),
+        },
+      ];
     });
   }
 

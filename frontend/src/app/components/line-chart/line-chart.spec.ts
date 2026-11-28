@@ -53,6 +53,39 @@ describe('LineChart', () => {
     expect(svg.classList.contains('text-danger')).toBe(true);
   });
 
+  it('draws altitude as a filled background area', () => {
+    fixture.componentRef.setInput('records', [
+      { x: 0, value: 10, altitude: 400 },
+      { x: 50, value: 20, altitude: 500 },
+      { x: 100, value: 15, altitude: 450 },
+    ]);
+    fixture.componentRef.setInput('xField', 'x');
+    fixture.componentRef.setInput('yField', 'value');
+    fixture.detectChanges();
+
+    const area = fixture.nativeElement.querySelector('.line-chart-background-area');
+    expect(area.classList.contains('z-0')).toBe(true);
+    expect(area.querySelector('polygon').getAttribute('points')).toBe(
+      '0,100 0,100 0,100 50,50 100,75 100,75 100,100',
+    );
+  });
+
+  it('uses the chart records and x axis for a configured background field', () => {
+    fixture.componentRef.setInput('records', [
+      { distance: 25, value: 10, elevation: 400 },
+      { distance: 75, value: 20, elevation: 500 },
+    ]);
+    fixture.componentRef.setInput('xField', 'distance');
+    fixture.componentRef.setInput('yField', 'value');
+    fixture.componentRef.setInput('backgroundYField', 'elevation');
+    fixture.detectChanges();
+
+    const polygon = fixture.nativeElement.querySelector('.line-chart-background-area polygon');
+    expect(polygon.getAttribute('points')).toBe('0,100 0,100 25,100 75,50 100,50 100,100');
+    expect('altitudeRecords' in component).toBe(false);
+    expect('altitudeXField' in component).toBe(false);
+  });
+
   it('draws an optional second line with an independent right y axis', () => {
     const pipe = new TestLineChartPipe();
     fixture.componentRef.setInput('records', [
@@ -72,7 +105,7 @@ describe('LineChart', () => {
     fixture.componentRef.setInput('yAxisPipeArgs2', ['m:']);
     fixture.detectChanges();
 
-    const lines = fixture.nativeElement.querySelectorAll('svg');
+    const lines = fixture.nativeElement.querySelectorAll('.line-chart-line');
     expect(lines).toHaveLength(2);
     expect(lines[1].classList.contains('text-success')).toBe(true);
     expect(lines[1].querySelector('polyline').getAttribute('points')).toBe('0,100 100,0');

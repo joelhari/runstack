@@ -57,6 +57,7 @@ export class LineChart {
   readonly xAxisPipeArgs = input<readonly unknown[]>([]);
   readonly yAxisPipeArgs = input<readonly unknown[]>([]);
   readonly yAxisPipeArgs2 = input<readonly unknown[] | null>(null);
+  readonly backgroundYField = input('altitude');
 
   protected readonly crosshair = signal<CrosshairPosition | null>(null);
 
@@ -131,6 +132,8 @@ export class LineChart {
       .join(' '),
   );
 
+  protected readonly backgroundAreaPoints = computed(() => this.createBackgroundAreaPoints());
+
   private resolvedMinY2(): number {
     return this.minY2() ?? this.minY();
   }
@@ -156,6 +159,28 @@ export class LineChart {
         yPosition: 100 - ((yValue - minY) / yRange) * 100,
       };
     });
+  }
+
+  private createBackgroundAreaPoints(): string {
+    const points = this.records().flatMap((record) => {
+      const x = this.optionalNumericValue(record, this.xField());
+      const y = this.optionalNumericValue(record, this.backgroundYField());
+      return x === null || y === null ? [] : [{ x, y }];
+    });
+    if (!points.length) return '';
+
+    const minX = this.minX();
+    const maxX = this.validMaximum(minX, this.maxX());
+    const backgroundValues = points.map((point) => point.y);
+    const minBackground = Math.min(...backgroundValues);
+    const maxBackground = this.validMaximum(minBackground, Math.max(...backgroundValues));
+    const line = points.map((point) => {
+      const x = ((this.clamp(point.x, minX, maxX) - minX) / (maxX - minX)) * 100;
+      const y = 100 - ((point.y - minBackground) / (maxBackground - minBackground)) * 50;
+      return { x, y };
+    });
+    const linePoints = line.map((point) => `${point.x},${point.y}`).join(' ');
+    return `0,100 0,${line[0].y} ${linePoints} 100,${line[line.length - 1].y} 100,100`;
   }
 
   protected showCrosshair(event: MouseEvent): void {
@@ -289,6 +314,13 @@ export class LineChart {
     const value = (record as Record<string, unknown>)[field];
     const number = typeof value === 'number' ? value : Number(value);
     return Number.isFinite(number) ? number : 0;
+  }
+
+  private optionalNumericValue(record: object, field: string): number | null {
+    const value = (record as Record<string, unknown>)[field];
+    if (value === null || value === undefined || value === '') return null;
+    const number = typeof value === 'number' ? value : Number(value);
+    return Number.isFinite(number) ? number : null;
   }
 
   private validMaximum(minimum: number, maximum: number): number {
