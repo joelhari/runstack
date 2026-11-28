@@ -1,22 +1,22 @@
-<header class="border-bottom bg-body-tertiary">
-  <div class="container py-4">
-    <div class="d-flex align-items-center justify-content-between gap-3">
-      <h1 class="mb-0">Activities</h1>
-      <button class="btn btn-primary" type="button" (click)="openUploadModal()">
-        Upload activity
-      </button>
-    </div>
+<app-header />
+
+<header class="container py-4">
+  <div class="d-flex align-items-center justify-content-between gap-3">
+    <h2 class="m-0 p-0">Activities</h2>
+    <button class="btn btn-primary" type="button" (click)="openUploadModal()">
+      Upload activity
+    </button>
   </div>
 </header>
 
-<main class="container py-4">
+<main class="container">
   @if (activities$ | async; as activities) {
     <ul class="activity-list list-group" aria-label="Activities">
       @for (activity of activities; track activity.id) {
         <li class="list-group-item p-0">
           <a
             class="activity-link d-flex flex-column flex-sm-row justify-content-between gap-2 p-3 text-body text-decoration-none"
-            [routerLink]="['/activity', activity.id]"
+            [routerLink]="['/activities/activity', activity.id]"
           >
             <div>
               <h2 class="h5 mb-1">{{ activity.name }}</h2>
