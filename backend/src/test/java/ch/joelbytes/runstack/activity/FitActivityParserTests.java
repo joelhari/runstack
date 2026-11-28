@@ -68,6 +68,27 @@ class FitActivityParserTests {
     }
 
     @Test
+    void prefersEnhancedAltitude() {
+        RecordMesg message = new RecordMesg();
+        message.setAltitude(500F);
+        message.setEnhancedAltitude(512.5F);
+
+        ActivityRecord result = new FitActivityParser().fromRecord(message);
+
+        assertThat(result.getAltitude()).isCloseTo(512.5F, within(0.11F));
+    }
+
+    @Test
+    void fallsBackToLegacyAltitude() {
+        RecordMesg message = new RecordMesg();
+        message.setAltitude(500F);
+
+        ActivityRecord result = new FitActivityParser().fromRecord(message);
+
+        assertThat(result.getAltitude()).isEqualTo(500F);
+    }
+
+    @Test
     void mapsLapSummary() {
         LapMesg message = new LapMesg();
         message.setMessageIndex(2);
