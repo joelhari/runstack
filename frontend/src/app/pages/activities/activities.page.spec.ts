@@ -37,6 +37,17 @@ describe('ActivitiesPage', () => {
     expect(component).toBeTruthy();
   });
 
+  it('renders activities using the lap table layout', () => {
+    const table = (fixture.nativeElement as HTMLElement).querySelector('table');
+    const headings = Array.from(table?.querySelectorAll('thead th') ?? []).map((heading) =>
+      heading.textContent?.trim(),
+    );
+
+    expect(table?.classList.contains('table-hover')).toBe(true);
+    expect(table?.classList.contains('align-middle')).toBe(true);
+    expect(headings).toEqual(['Activity', 'Date', 'Distance', 'Duration', 'Average pace']);
+  });
+
   it('loads new activities from Garmin', () => {
     const connectApi = TestBed.inject(ConnectApiService);
     const loadNewActivities = vi.spyOn(connectApi, 'loadNewActivities');
