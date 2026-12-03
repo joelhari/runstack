@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
+import { ActivityService } from '../../services/activity.service';
 import { HomePage } from './home.page';
 
 describe('HomePage', () => {
@@ -9,7 +11,10 @@ describe('HomePage', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [HomePage],
-      providers: [provideRouter([])],
+      providers: [
+        provideRouter([]),
+        { provide: ActivityService, useValue: { getSummaries: () => of([]) } },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(HomePage);
@@ -27,6 +32,11 @@ describe('HomePage', () => {
     );
 
     expect(links.map((link) => link.textContent?.trim())).toEqual(['Home', 'Activities']);
-    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/', '/activities']);
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/home', '/activities']);
+  });
+
+  it('should render the weekly distance chart', () => {
+    expect((fixture.nativeElement as HTMLElement).querySelector('app-line-chart')).toBeTruthy();
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Total distance per week');
   });
 });

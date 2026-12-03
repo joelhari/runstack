@@ -236,6 +236,53 @@ describe('LineChart', () => {
     expect(fixture.nativeElement.textContent).not.toContain('12.5');
   });
 
+  it('should use discrete labels and snap the crosshair to the nearest x value', () => {
+    fixture.componentRef.setInput('records', [
+      { index: 0, label: '01/2026', distance: 10 },
+      { index: 1, label: '02/2026', distance: 20 },
+      { index: 2, label: '03/2026', distance: 15 },
+    ]);
+    fixture.componentRef.setInput('xField', 'index');
+    fixture.componentRef.setInput('xLabelField', 'label');
+    fixture.componentRef.setInput('yField', 'distance');
+    fixture.componentRef.setInput('minX', 0);
+    fixture.componentRef.setInput('maxX', 2);
+    fixture.componentRef.setInput('minY', 0);
+    fixture.componentRef.setInput('maxY', 20);
+    fixture.detectChanges();
+
+    const labels = Array.from(
+      fixture.nativeElement.querySelectorAll('.line-chart-bottom .line-chart-label'),
+      (label) => (label as HTMLElement).textContent?.trim(),
+    );
+    expect(labels).toEqual(['01/2026', '02/2026', '03/2026']);
+
+    const plot = fixture.nativeElement.querySelector('svg').parentElement as HTMLElement;
+    vi.spyOn(plot, 'getBoundingClientRect').mockReturnValue({
+      bottom: 100,
+      height: 100,
+      left: 0,
+      right: 100,
+      top: 0,
+      width: 100,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+    plot.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: 62 }));
+    fixture.detectChanges();
+
+    const vertical = Array.from(plot.children).find(
+      (element) => element.classList.contains('border-end') && element.classList.contains('z-1'),
+    ) as HTMLElement;
+    expect(vertical.style.left).toBe('50%');
+    expect(fixture.nativeElement.textContent).toContain('02/2026');
+    const crosshairLabels = fixture.nativeElement.querySelectorAll(
+      '.line-chart-bottom .line-chart-crosshair-label-x',
+    );
+    expect(crosshairLabels[crosshairLabels.length - 1].textContent.trim()).toBe('02/2026');
+  });
+
   it('should not expose bar-only inputs and outputs', () => {
     expect('barWidthField' in component).toBe(false);
     expect('highlightedBarIndex' in component).toBe(false);

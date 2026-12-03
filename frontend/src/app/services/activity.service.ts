@@ -4,6 +4,9 @@ import { Observable } from 'rxjs';
 import { Activity } from '../models/activity';
 import { ActivityLap } from '../models/activity-lap';
 import { AggregatedActivityRecords } from '../models/activity-record';
+import { ActivitySummary, ActivitySummaryInterval } from '../models/activity-summary';
+
+// TODO: move api url to environment file
 
 @Service()
 export class ActivityService {
@@ -11,6 +14,16 @@ export class ActivityService {
 
   getAll(): Observable<Activity[]> {
     return this.http.get<Activity[]>('http://localhost:8080/api/v1/activity');
+  }
+
+  getSummaries(
+    from: Date,
+    to: Date,
+    interval: ActivitySummaryInterval,
+  ): Observable<ActivitySummary[]> {
+    return this.http.get<ActivitySummary[]>('http://localhost:8080/api/v1/activity/summaries', {
+      params: { from: from.toISOString(), to: to.toISOString(), interval },
+    });
   }
 
   getById(id: number): Observable<Activity> {

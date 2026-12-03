@@ -7,4 +7,23 @@
   </div>
 </header>
 
-<main></main>
+<main class="container pb-4">
+  @if (weeklyDistance$ | async; as chart) {
+    <figure class="weekly-distance-chart mb-0">
+      <figcaption class="fw-semibold mb-3">Total distance per week (km)</figcaption>
+      <app-line-chart
+        class="d-block h-100"
+        [records]="chart.records"
+        xField="index"
+        xLabelField="label"
+        yField="distance"
+        [minX]="chart.minX"
+        [maxX]="chart.maxX"
+        [minY]="0"
+        [maxY]="chart.maxDistance"
+      />
+    </figure>
+  } @else {
+    <p class="text-body-secondary" role="status">Loading weekly distance…</p>
+  }
+</main>
