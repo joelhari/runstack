@@ -135,20 +135,31 @@ public class ActivityService {
         }
 
         try {
-            byte[] fileContent = file.getBytes();
-            String fileHash = sha256(fileContent);
-            Activity parsedActivity = fitActivityParser.parse(new ByteArrayInputStream(fileContent));
-            ActivityRecordPaceCalculator.calculatePaces(parsedActivity);
-
-            return activityRepository.findByFitFileHash(fileHash)
-                    .map(existingActivity -> update(existingActivity, parsedActivity))
-                    .orElseGet(() -> {
-                        parsedActivity.setFitFileHash(fileHash);
-                        return activityRepository.save(parsedActivity);
-                    });
+            return importFitFile(file.getOriginalFilename(), file.getBytes());
         } catch (IOException exception) {
             throw new InvalidFitFileException("The uploaded FIT file could not be read", exception);
         }
+    }
+
+    @Transactional
+    public Activity importFitFile(String fileName, byte[] fileContent) {
+        if (fileContent == null || fileContent.length == 0) {
+            throw new InvalidFitFileException("A non-empty FIT file is required");
+        }
+        if (fileName != null && !fileName.toLowerCase(Locale.ROOT).endsWith(".fit")) {
+            throw new InvalidFitFileException("A FIT file is required");
+        }
+
+        String fileHash = sha256(fileContent);
+        Activity parsedActivity = fitActivityParser.parse(new ByteArrayInputStream(fileContent));
+        ActivityRecordPaceCalculator.calculatePaces(parsedActivity);
+
+        return activityRepository.findByFitFileHash(fileHash)
+            .map(existingActivity -> update(existingActivity, parsedActivity))
+            .orElseGet(() -> {
+                parsedActivity.setFitFileHash(fileHash);
+                return activityRepository.save(parsedActivity);
+            });
     }
 
     private Activity update(Activity existing, Activity parsed) {
