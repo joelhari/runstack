@@ -3,13 +3,29 @@
 <header class="container py-4">
   <div class="d-flex align-items-center justify-content-between gap-3">
     <h2 class="m-0 p-0">Activities</h2>
-    <button class="btn btn-primary" type="button" (click)="openUploadModal()">
-      Upload activity
-    </button>
+    <div class="d-flex flex-wrap gap-2">
+      <button
+        class="btn btn-outline-primary"
+        type="button"
+        [disabled]="isSyncing()"
+        (click)="syncActivities()"
+      >
+        {{ isSyncing() ? 'Loading…' : 'Load from Garmin' }}
+      </button>
+      <button class="btn btn-primary" type="button" (click)="openUploadModal()">
+        Upload activity
+      </button>
+    </div>
   </div>
 </header>
 
-<main class="container">
+<main class="container pb-4">
+  @if (syncMessage(); as message) {
+    <div class="alert alert-success" role="status">{{ message }}</div>
+  }
+  @if (syncError(); as error) {
+    <div class="alert alert-danger" role="alert">{{ error }}</div>
+  }
   @if (activities$ | async; as activities) {
     <ul class="activity-list list-group" aria-label="Activities">
       @for (activity of activities; track activity.id) {

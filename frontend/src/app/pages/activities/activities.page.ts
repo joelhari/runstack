@@ -6,6 +6,7 @@ import { Header } from '../../components/header/header';
 import { DurationPipe } from '../../pipes/duration.pipe';
 import { finalize, forkJoin, startWith, Subject, switchMap } from 'rxjs';
 import { ActivityService } from '../../services/activity.service';
+import { ConnectApiService } from '../../services/connect-api.service';
 
 @Component({
   imports: [AsyncPipe, DatePipe, DecimalPipe, DurationPipe, Header, RouterLink],
@@ -15,6 +16,7 @@ import { ActivityService } from '../../services/activity.service';
 })
 export class ActivitiesPage {
   private readonly activityService = inject(ActivityService);
+  private readonly connectApiService = inject(ConnectApiService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly refreshActivities$ = new Subject<void>();
 
@@ -26,6 +28,33 @@ export class ActivitiesPage {
   readonly selectedFiles = signal<File[]>([]);
   readonly isUploading = signal(false);
   readonly uploadError = signal<string | null>(null);
+  readonly isSyncing = signal(false);
+  readonly syncError = signal<string | null>(null);
+  readonly syncMessage = signal<string | null>(null);
+
+  syncActivities(): void {
+    this.isSyncing.set(true);
+    this.syncError.set(null);
+    this.syncMessage.set(null);
+    this.connectApiService
+      .loadNewActivities()
+      .pipe(
+        finalize(() => this.isSyncing.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: (result) => {
+          this.syncMessage.set(
+            result.activitiesImported === 1
+              ? 'Loaded 1 activity from Garmin.'
+              : `Loaded ${result.activitiesImported} activities from Garmin.`,
+          );
+          this.refreshActivities$.next();
+        },
+        error: () =>
+          this.syncError.set('Activities could not be loaded from Garmin. Please try again.'),
+      });
+  }
 
   openUploadModal(): void {
     this.selectedFiles.set([]);
