@@ -34,6 +34,68 @@ class ActivityServiceTests {
     }
 
     @Test
+    void summarizesActivitiesByWeekAndIncludesEmptyBuckets() {
+        ActivityRepository repository = mock(ActivityRepository.class);
+        Instant from = Instant.parse("2026-11-02T00:00:00Z");
+        Instant to = Instant.parse("2026-11-23T00:00:00Z");
+        when(repository.summarizeByInterval(from, to, "week", "1 week"))
+                .thenReturn(List.of(
+                        summary(from, "2026-11-09T00:00:00Z", 15, 4_500, 2),
+                        summary("2026-11-09T00:00:00Z", "2026-11-16T00:00:00Z", 0, 0, 0),
+                        summary("2026-11-16T00:00:00Z", to, 7.5, 2_400, 1)));
+        ActivityService service = new ActivityService(repository, mock(FitActivityParser.class));
+
+        List<ActivitySummaryDTO> result = service.getActivitySummaries(from, to, "week");
+
+        assertThat(result).hasSize(3);
+        assertThat(result.get(0).from()).isEqualTo(from);
+        assertThat(result.get(0).to()).isEqualTo(Instant.parse("2026-11-09T00:00:00Z"));
+        assertThat(result.get(0).distance()).isEqualTo(15);
+        assertThat(result.get(0).duration()).isEqualTo(Duration.ofMinutes(75));
+        assertThat(result.get(0).activityCount()).isEqualTo(2);
+        assertThat(result.get(1).distance()).isZero();
+        assertThat(result.get(1).duration()).isEqualTo(Duration.ZERO);
+        assertThat(result.get(1).activityCount()).isZero();
+        assertThat(result.get(2).distance()).isEqualTo(7.5);
+    }
+
+    @Test
+    void summarizesActivitiesByMonth() {
+        ActivityRepository repository = mock(ActivityRepository.class);
+        Instant from = Instant.parse("2026-10-01T00:00:00Z");
+        Instant to = Instant.parse("2026-12-01T00:00:00Z");
+        when(repository.summarizeByInterval(from, to, "month", "1 month"))
+                .thenReturn(List.of(
+                        summary(from, "2026-11-01T00:00:00Z", 0, 0, 0),
+                        summary("2026-11-01T00:00:00Z", to, 8, 2_400, 1)));
+        ActivityService service = new ActivityService(repository, mock(FitActivityParser.class));
+
+        List<ActivitySummaryDTO> result = service.getActivitySummaries(from, to, "month");
+
+        assertThat(result).hasSize(2);
+        assertThat(result.get(0).activityCount()).isZero();
+        assertThat(result.get(1).from()).isEqualTo(Instant.parse("2026-11-01T00:00:00Z"));
+        assertThat(result.get(1).activityCount()).isEqualTo(1);
+    }
+
+    @Test
+    void rejectsInvalidSummaryParameters() {
+        ActivityService service = new ActivityService(
+                mock(ActivityRepository.class), mock(FitActivityParser.class));
+        Instant instant = Instant.parse("2026-11-01T00:00:00Z");
+
+        assertThatThrownBy(() -> service.getActivitySummaries(instant, instant, "week"))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
+                        exception -> assertThat(exception.getStatusCode())
+                                .isEqualTo(HttpStatus.BAD_REQUEST));
+        assertThatThrownBy(() -> service.getActivitySummaries(
+                instant, instant.plusSeconds(1), "day"))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
+                        exception -> assertThat(exception.getStatusCode())
+                                .isEqualTo(HttpStatus.BAD_REQUEST));
+    }
+
+    @Test
     void getsActivityByIdFromRepository() {
         ActivityRepository repository = mock(ActivityRepository.class);
         Activity activity = new Activity();
@@ -289,6 +351,52 @@ class ActivityServiceTests {
         record.setDistance(distance);
         record.setHeartRate(heartRate);
         return record;
+    }
+
+    private ActivitySummaryProjection summary(
+            Object from,
+            Object to,
+            double distance,
+            double durationSeconds,
+            long activityCount) {
+        return new TestActivitySummary(
+                asInstant(from), asInstant(to), distance, durationSeconds, activityCount);
+    }
+
+    private Instant asInstant(Object value) {
+        return value instanceof Instant instant ? instant : Instant.parse((String) value);
+    }
+
+    private record TestActivitySummary(
+            Instant bucketFrom,
+            Instant bucketTo,
+            Double distance,
+            Double durationSeconds,
+            Long activityCount) implements ActivitySummaryProjection {
+        @Override
+        public Instant getBucketFrom() {
+            return bucketFrom;
+        }
+
+        @Override
+        public Instant getBucketTo() {
+            return bucketTo;
+        }
+
+        @Override
+        public Double getDistance() {
+            return distance;
+        }
+
+        @Override
+        public Double getDurationSeconds() {
+            return durationSeconds;
+        }
+
+        @Override
+        public Long getActivityCount() {
+            return activityCount;
+        }
     }
 
     private Activity activityWithPaceRecords() {

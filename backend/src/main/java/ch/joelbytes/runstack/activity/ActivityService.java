@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
@@ -31,6 +32,39 @@ public class ActivityService {
 
     public List<Activity> getAllActivities() {
         return activityRepository.findAll();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ActivitySummaryDTO> getActivitySummaries(
+        Instant from,
+        Instant to,
+        String intervalValue
+    ) {
+        if (from == null || to == null || !to.isAfter(from)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "to must be after from");
+        }
+
+        ActivitySummaryInterval interval;
+        try {
+            interval = ActivitySummaryInterval.from(intervalValue);
+        } catch (IllegalArgumentException exception) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, exception.getMessage(), exception);
+        }
+
+        String bucketUnit = interval == ActivitySummaryInterval.WEEK ? "week" : "month";
+        String bucketDuration = interval == ActivitySummaryInterval.WEEK ? "1 week" : "1 month";
+        return activityRepository
+                .summarizeByInterval(from, to, bucketUnit, bucketDuration)
+                .stream()
+                .map(summary -> {
+                    return new ActivitySummaryDTO(
+                        summary.getBucketFrom(),
+                        summary.getBucketTo(),
+                        summary.getDistance(),
+                        Duration.ofMillis(Math.round(summary.getDurationSeconds() * 1_000)),
+                        summary.getActivityCount());
+                    })
+                .toList();
     }
 
     public Activity getActivity(long id) {

@@ -7,6 +7,7 @@ import static org.mockito.Mockito.when;
 
 import java.util.List;
 import java.time.Duration;
+import java.time.Instant;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
@@ -31,6 +32,23 @@ class ActivityControllerTests {
             assertThat(activityDTO.id()).isEqualTo(42L);
             assertThat(activityDTO.name()).isEqualTo("Morning run");
         });
+    }
+
+    @Test
+    void getsActivitySummaries() {
+        ActivityService service = mock(ActivityService.class);
+        Instant from = Instant.parse("2026-11-01T00:00:00Z");
+        Instant to = Instant.parse("2026-12-01T00:00:00Z");
+        List<ActivitySummaryDTO> summaries = List.of(
+                new ActivitySummaryDTO(from, to, 42_000, Duration.ofHours(4), 8));
+        when(service.getActivitySummaries(from, to, "week")).thenReturn(summaries);
+        ActivityController controller = new ActivityController(new ActivityMapper(), service);
+
+        ResponseEntity<List<ActivitySummaryDTO>> response = controller.getActivitySummaries(
+                from, to, "week");
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).isEqualTo(summaries);
     }
 
     @Test

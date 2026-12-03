@@ -1,11 +1,13 @@
 package ch.joelbytes.runstack.activity;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -35,6 +37,15 @@ public class ActivityController {
         List<Activity> activities = activityService.getAllActivities();
         List<ActivityDTO> activityDTOs = activities.stream().map(activityMapper::toActivityDTO).collect(Collectors.toList());
         return ResponseEntity.ok().body(activityDTOs);
+    }
+
+    @GetMapping("/summaries")
+    public ResponseEntity<List<ActivitySummaryDTO>> getActivitySummaries(
+        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant from,
+        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant to,
+        @RequestParam String interval
+    ) {
+        return ResponseEntity.ok(activityService.getActivitySummaries(from, to, interval));
     }
 
     @GetMapping("/{id}")
