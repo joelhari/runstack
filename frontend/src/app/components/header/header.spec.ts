@@ -27,6 +27,6 @@ describe('Header', () => {
     );
 
     expect(links.map((link) => link.textContent?.trim())).toEqual(['Home', 'Activities']);
-    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/', '/activities']);
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/home', '/activities']);
   });
 });

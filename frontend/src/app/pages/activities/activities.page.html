@@ -47,8 +47,9 @@
                     class="text-body text-decoration-none"
                     [routerLink]="['/activities/activity', activity.id]"
                   >
-                    <th>{{ activity.name }}</th>
+                    {{ activity.name }}
                   </a>
+                </th>
                 <td>
                   <time [attr.datetime]="activity.date">
                     {{ activity.date | date: 'mediumDate' }}

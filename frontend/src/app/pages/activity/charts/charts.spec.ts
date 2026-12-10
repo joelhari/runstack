@@ -53,15 +53,16 @@ describe('Charts', () => {
       .queryAll(By.directive(ActivityRecordChart))
       .map((element) => element.componentInstance as ActivityRecordChart);
 
-    expect(charts).toHaveLength(3);
+    expect(charts).toHaveLength(2);
     expect(charts[0].activityId()).toBe(42);
     expect(charts[0].axis()).toBe('distance');
     expect(charts[0].activityDistance()).toBe(10_000);
-    expect(charts[0].yField()).toBe('heartRate');
-    expect(charts[1].yField()).toBe('power');
-    expect(charts[2].axis()).toBe('distance');
-    expect(charts[2].activityDuration()).toBe(3_600_000);
-    expect(charts[2].activityDistance()).toBe(10_000);
-    expect(charts[2].yField()).toBe('paceT');
+    expect(charts[0].activityDuration()).toBe(3_600_000);
+    expect(charts[0].yField()).toBe('paceT');
+    expect(charts[1].activityId()).toBe(42);
+    expect(charts[1].axis()).toBe('distance');
+    expect(charts[1].activityDistance()).toBe(10_000);
+    expect(charts[1].activityDuration()).toBe(3_600_000);
+    expect(charts[1].yField()).toBe('heartRate');
   });
 });

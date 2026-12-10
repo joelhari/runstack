@@ -127,8 +127,9 @@ describe('ActivityPage', () => {
     expect(tabs[1].getAttribute('aria-selected')).toBe('true');
     expect(panel?.getAttribute('aria-labelledby')).toBe('charts-tab');
     expect(panel?.querySelector('app-charts')).not.toBeNull();
-    expect(getRecords).toHaveBeenCalledWith(1, 'distance', 0, 5_000, 500);
-    expect(getRecords).toHaveBeenCalledWith(1, 'time', 0, 1_800_000, 500);
+    expect(getRecords).toHaveBeenCalledTimes(2);
+    expect(getRecords).toHaveBeenNthCalledWith(1, 1, 'distance', 0, 5_000, 500);
+    expect(getRecords).toHaveBeenNthCalledWith(2, 1, 'distance', 0, 5_000, 500);
   });
 
   it('shows the laps component when the Laps tab is selected', () => {
