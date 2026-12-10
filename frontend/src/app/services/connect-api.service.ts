@@ -15,7 +15,7 @@ export class ConnectApiService {
 
   loadNewActivities(): Observable<ConnectApiSyncResult> {
     return this.http.post<ConnectApiSyncResult>(
-      'http://localhost:8080/api/v1/connect-api/activities/sync',
+      '/api/v1/connect-api/activities/sync',
       null,
     );
   }

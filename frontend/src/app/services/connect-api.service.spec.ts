@@ -21,7 +21,7 @@ describe('ConnectApiService', () => {
     service.loadNewActivities().subscribe();
 
     const request = httpTesting.expectOne(
-      'http://localhost:8080/api/v1/connect-api/activities/sync',
+      '/api/v1/connect-api/activities/sync',
     );
     expect(request.request.method).toBe('POST');
     request.flush({
