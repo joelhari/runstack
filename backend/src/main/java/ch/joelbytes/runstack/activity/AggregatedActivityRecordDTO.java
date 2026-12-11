@@ -9,6 +9,8 @@ public record AggregatedActivityRecordDTO(
         AggregatedValueDTO heartRate,
         AggregatedValueDTO speed,
         AggregatedValueDTO distance,
+        AggregatedValueDTO paceT,
+        AggregatedValueDTO paceD,
         AggregatedValueDTO cadence,
         AggregatedValueDTO power,
         AggregatedValueDTO temperature,

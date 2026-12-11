@@ -1,11 +1,13 @@
 package ch.joelbytes.runstack.activity;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -37,6 +39,15 @@ public class ActivityController {
         return ResponseEntity.ok().body(activityDTOs);
     }
 
+    @GetMapping("/summaries")
+    public ResponseEntity<List<ActivitySummaryDTO>> getActivitySummaries(
+        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant from,
+        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant to,
+        @RequestParam String interval
+    ) {
+        return ResponseEntity.ok(activityService.getActivitySummaries(from, to, interval));
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<ActivityDTO> getActivity(@PathVariable long id) {
         Activity activity = activityService.getActivity(id);
@@ -60,6 +71,16 @@ public class ActivityController {
         @RequestParam int maxPoints
     ) {
         return ResponseEntity.ok(activityService.getActivityRecords(id, axis, from, to, maxPoints));
+    }
+
+    @PostMapping("/{id}/records/pace/{paceType}/recalculate")
+    public ResponseEntity<Void> recalculatePace(
+        @PathVariable long id,
+        @PathVariable String paceType,
+        @RequestParam double window
+    ) {
+        activityService.recalculatePace(id, paceType, window);
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

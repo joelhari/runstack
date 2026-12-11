@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { ActivityService } from '../../services/activity.service';
 import { ActivitiesPage } from './activities.page';
+import { ConnectApiService } from '../../services/connect-api.service';
 
 describe('ActivitiesPage', () => {
   let component: ActivitiesPage;
@@ -15,7 +16,27 @@ describe('ActivitiesPage', () => {
         provideRouter([]),
         {
           provide: ActivityService,
-          useValue: { getAll: () => of([]), upload: () => of({}) },
+          useValue: {
+            getAll: () =>
+              of([
+                {
+                  id: 1,
+                  name: 'Morning run',
+                  date: '2026-11-18',
+                  distance: 5,
+                  duration: 1_800_000,
+                  averagePace: 360_000,
+                },
+              ]),
+            upload: () => of({}),
+          },
+        },
+        {
+          provide: ConnectApiService,
+          useValue: {
+            loadNewActivities: () =>
+              of({ activitiesFound: 0, activitiesImported: 0, previousSyncAt: '', syncedAt: '' }),
+          },
         },
       ],
     }).compileComponents();
@@ -27,5 +48,32 @@ describe('ActivitiesPage', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('renders activities using the lap table layout', () => {
+    const table = (fixture.nativeElement as HTMLElement).querySelector('table');
+    const headings = Array.from(table?.querySelectorAll('thead th') ?? []).map((heading) =>
+      heading.textContent?.trim(),
+    );
+
+    expect(table?.classList.contains('table-hover')).toBe(true);
+    expect(table?.classList.contains('align-middle')).toBe(true);
+    expect(headings).toEqual(['Activity', 'Date', 'Distance', 'Duration', 'Average pace']);
+  });
+
+  it('loads new activities from Garmin', () => {
+    const connectApi = TestBed.inject(ConnectApiService);
+    const loadNewActivities = vi.spyOn(connectApi, 'loadNewActivities');
+
+    const button = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('button'),
+    ).find((candidate) => candidate.textContent?.trim() === 'Load from Garmin');
+    button?.click();
+    fixture.detectChanges();
+
+    expect(loadNewActivities).toHaveBeenCalledOnce();
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
+      'Loaded 0 activities from Garmin.',
+    );
   });
 });

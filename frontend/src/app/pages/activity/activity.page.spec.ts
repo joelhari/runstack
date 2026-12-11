@@ -24,6 +24,8 @@ describe('ActivityPage', () => {
             x: 1_000,
             heartRate: { average: 150, minimum: 150, maximum: 150, count: 1 },
             distance: { average: 1_000, minimum: 1_000, maximum: 1_000, count: 1 },
+            paceT: { average: 300_000, minimum: 300_000, maximum: 300_000, count: 1 },
+            paceD: { average: 305_000, minimum: 305_000, maximum: 305_000, count: 1 },
             power: { average: 250, minimum: 250, maximum: 250, count: 1 },
             temperature: { average: 18, minimum: 18, maximum: 18, count: 1 },
             groundContactTimeMs: { average: 240, minimum: 240, maximum: 240, count: 1 },
@@ -125,8 +127,9 @@ describe('ActivityPage', () => {
     expect(tabs[1].getAttribute('aria-selected')).toBe('true');
     expect(panel?.getAttribute('aria-labelledby')).toBe('charts-tab');
     expect(panel?.querySelector('app-charts')).not.toBeNull();
-    expect(getRecords).toHaveBeenCalledWith(1, 'distance', 0, 5_000, 500);
-    expect(getRecords).toHaveBeenCalledWith(1, 'time', 0, 1_800_000, 500);
+    expect(getRecords).toHaveBeenCalledTimes(2);
+    expect(getRecords).toHaveBeenNthCalledWith(1, 1, 'distance', 0, 5_000, 500);
+    expect(getRecords).toHaveBeenNthCalledWith(2, 1, 'distance', 0, 5_000, 500);
   });
 
   it('shows the laps component when the Laps tab is selected', () => {

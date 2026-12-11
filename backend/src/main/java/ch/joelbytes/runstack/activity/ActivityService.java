@@ -4,8 +4,11 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Locale;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,6 +32,39 @@ public class ActivityService {
 
     public List<Activity> getAllActivities() {
         return activityRepository.findAll();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ActivitySummaryDTO> getActivitySummaries(
+        Instant from,
+        Instant to,
+        String intervalValue
+    ) {
+        if (from == null || to == null || !to.isAfter(from)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "to must be after from");
+        }
+
+        ActivitySummaryInterval interval;
+        try {
+            interval = ActivitySummaryInterval.from(intervalValue);
+        } catch (IllegalArgumentException exception) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, exception.getMessage(), exception);
+        }
+
+        String bucketUnit = interval == ActivitySummaryInterval.WEEK ? "week" : "month";
+        String bucketDuration = interval == ActivitySummaryInterval.WEEK ? "1 week" : "1 month";
+        return activityRepository
+                .summarizeByInterval(from, to, bucketUnit, bucketDuration)
+                .stream()
+                .map(summary -> {
+                    return new ActivitySummaryDTO(
+                        summary.getBucketFrom(),
+                        summary.getBucketTo(),
+                        summary.getDistance(),
+                        Duration.ofMillis(Math.round(summary.getDurationSeconds() * 1_000)),
+                        summary.getActivityCount());
+                    })
+                .toList();
     }
 
     public Activity getActivity(long id) {
@@ -67,25 +103,63 @@ public class ActivityService {
     }
 
     @Transactional
+    public void recalculatePace(long id, String paceType, double window) {
+        if (!Double.isFinite(window) || window <= 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "window must be positive");
+        }
+
+        Activity activity = getActivity(id);
+        switch (paceType.toLowerCase(Locale.ROOT)) {
+            case "time" -> {
+                double windowNanos = window * 1_000_000_000D;
+                if (windowNanos > Long.MAX_VALUE) {
+                    throw new ResponseStatusException(
+                            HttpStatus.BAD_REQUEST, "time window is too large");
+                }
+                ActivityRecordPaceCalculator.calculateTimePaces(
+                        activity, Duration.ofNanos(Math.round(windowNanos)));
+            }
+            case "distance" -> {
+                ActivityRecordPaceCalculator.calculateDistancePaces(
+                    activity, window);
+            }
+            default -> throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "pace type must be either 'time' or 'distance'");
+        }
+    }
+
+    @Transactional
     public Activity importFitFile(MultipartFile file) {
         if (file == null || file.isEmpty()) {
             throw new InvalidFitFileException("A non-empty FIT file is required");
         }
 
         try {
-            byte[] fileContent = file.getBytes();
-            String fileHash = sha256(fileContent);
-            Activity parsedActivity = fitActivityParser.parse(new ByteArrayInputStream(fileContent));
-
-            return activityRepository.findByFitFileHash(fileHash)
-                    .map(existingActivity -> update(existingActivity, parsedActivity))
-                    .orElseGet(() -> {
-                        parsedActivity.setFitFileHash(fileHash);
-                        return activityRepository.save(parsedActivity);
-                    });
+            return importFitFile(file.getOriginalFilename(), file.getBytes());
         } catch (IOException exception) {
             throw new InvalidFitFileException("The uploaded FIT file could not be read", exception);
         }
+    }
+
+    @Transactional
+    public Activity importFitFile(String fileName, byte[] fileContent) {
+        if (fileContent == null || fileContent.length == 0) {
+            throw new InvalidFitFileException("A non-empty FIT file is required");
+        }
+        if (fileName != null && !fileName.toLowerCase(Locale.ROOT).endsWith(".fit")) {
+            throw new InvalidFitFileException("A FIT file is required");
+        }
+
+        String fileHash = sha256(fileContent);
+        Activity parsedActivity = fitActivityParser.parse(new ByteArrayInputStream(fileContent));
+        ActivityRecordPaceCalculator.calculatePaces(parsedActivity);
+
+        return activityRepository.findByFitFileHash(fileHash)
+            .map(existingActivity -> update(existingActivity, parsedActivity))
+            .orElseGet(() -> {
+                parsedActivity.setFitFileHash(fileHash);
+                return activityRepository.save(parsedActivity);
+            });
     }
 
     private Activity update(Activity existing, Activity parsed) {

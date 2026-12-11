@@ -26,7 +26,7 @@ describe('ActivityService', () => {
 
     service.upload(file).subscribe();
 
-    const request = httpTesting.expectOne('http://localhost:8080/api/v1/activity');
+    const request = httpTesting.expectOne('/api/v1/activity');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toBeInstanceOf(FormData);
     expect((request.request.body as FormData).get('file')).toBe(file);
@@ -36,15 +36,31 @@ describe('ActivityService', () => {
   it('gets all activities from the activity endpoint', () => {
     service.getAll().subscribe();
 
-    const request = httpTesting.expectOne('http://localhost:8080/api/v1/activity');
+    const request = httpTesting.expectOne('/api/v1/activity');
     expect(request.request.method).toBe('GET');
+    request.flush([]);
+  });
+
+  it('gets activity summaries for a date range and interval', () => {
+    const from = new Date('2026-09-07T00:00:00Z');
+    const to = new Date('2026-11-30T00:00:00Z');
+
+    service.getSummaries(from, to, 'week').subscribe();
+
+    const request = httpTesting.expectOne(
+      (candidate) => candidate.url === '/api/v1/activity/summaries',
+    );
+    expect(request.request.method).toBe('GET');
+    expect(request.request.params.get('from')).toBe(from.toISOString());
+    expect(request.request.params.get('to')).toBe(to.toISOString());
+    expect(request.request.params.get('interval')).toBe('week');
     request.flush([]);
   });
 
   it('gets an activity by id from the activity endpoint', () => {
     service.getById(42).subscribe();
 
-    const request = httpTesting.expectOne('http://localhost:8080/api/v1/activity/42');
+    const request = httpTesting.expectOne('/api/v1/activity/42');
     expect(request.request.method).toBe('GET');
     request.flush({});
   });
@@ -52,7 +68,7 @@ describe('ActivityService', () => {
   it('gets the laps for an activity from the laps endpoint', () => {
     service.getLaps(42).subscribe();
 
-    const request = httpTesting.expectOne('http://localhost:8080/api/v1/activity/42/laps');
+    const request = httpTesting.expectOne('/api/v1/activity/42/laps');
     expect(request.request.method).toBe('GET');
     request.flush([]);
   });
@@ -61,7 +77,7 @@ describe('ActivityService', () => {
     service.getRecords(42, 'distance', 1_000, 5_000, 500).subscribe();
 
     const request = httpTesting.expectOne(
-      'http://localhost:8080/api/v1/activity/42/records?axis=distance&from=1000&to=5000&maxPoints=500',
+      '/api/v1/activity/42/records?axis=distance&from=1000&to=5000&maxPoints=500',
     );
     expect(request.request.method).toBe('GET');
     request.flush({

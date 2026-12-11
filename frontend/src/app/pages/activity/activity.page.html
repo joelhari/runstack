@@ -1,9 +1,11 @@
+<app-header />
+
 @if (activity$ | async; as activity) {
-  <header class="border-bottom bg-body-tertiary flex-grow-0 flex-shrink-0">
-    <div class="container py-4">
-      <a class="d-inline-block mb-2" routerLink="/activities">← All activities</a>
-      <h1 class="mb-1">{{ activity.name }}</h1>
-      <time class="text-body-secondary" [attr.datetime]="activity.date">
+  <header class="container py-4">
+    <div class="d-flex align-items-end justify-content-between gap-3">
+      <h2 class="m-0 p-0">{{ activity.name }}</h2>
+      <div class="flex-fill"></div>
+      <time class="text-body-secondary m-0 p-0" [attr.datetime]="activity.date">
         {{ activity.date | date: 'mediumDate' }}
       </time>
     </div>
@@ -91,7 +93,14 @@
     </section>
   </main>
 } @else {
-  <main class="container py-4">
+  <header class="container py-4">
+    <div class="d-flex align-items-start justify-content-between gap-3">
+      <h2 class="mb-0">Activity</h2>
+      <div class="flex-fill"></div>
+    </div>
+  </header>
+
+  <main class="container">
     <p class="text-body-secondary" role="status">Loading activity…</p>
   </main>
 }

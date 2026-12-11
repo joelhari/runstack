@@ -10,6 +10,7 @@ interface GridLine {
 
 interface ChartPoint {
   x: number;
+  xLabel: string;
   xPosition: number;
   y: number;
   yPosition: number;
@@ -40,6 +41,7 @@ export class LineChart {
   readonly color = input<string>('primary');
   readonly color2 = input<string>('secondary');
   readonly xField = input('');
+  readonly xLabelField = input('');
   readonly yField = input('');
   readonly yField2 = input('');
   readonly minX = input(0, { transform: numberAttribute });
@@ -57,19 +59,26 @@ export class LineChart {
   readonly xAxisPipeArgs = input<readonly unknown[]>([]);
   readonly yAxisPipeArgs = input<readonly unknown[]>([]);
   readonly yAxisPipeArgs2 = input<readonly unknown[] | null>(null);
+  readonly backgroundYField = input('altitude');
 
   protected readonly crosshair = signal<CrosshairPosition | null>(null);
 
-  protected readonly verticalGridLines = computed(() =>
-    this.gridLines(
+  protected readonly verticalGridLines = computed(() => {
+    if (this.xLabelField()) {
+      return this.chartPoints().map((point) => ({
+        label: point.xLabel,
+        position: point.xPosition,
+      }));
+    }
+    return this.gridLines(
       this.minX(),
       this.maxX(),
       NUM_VERTICAL_GRID_LINES,
       this.xAxisPipe(),
       this.xAxisPipeArgs(),
       this.xAxisInterval(),
-    ),
-  );
+    );
+  });
 
   protected readonly horizontalGridLines = computed(() =>
     this.gridLines(
@@ -107,6 +116,7 @@ export class LineChart {
       const yValue = this.clampBetween(this.numericValue(record, this.yField()), minY, maxY);
       return {
         x: xValue,
+        xLabel: this.recordLabel(record),
         xPosition: ((xValue - minX) / xRange) * 100,
         y: yValue,
         yPosition: 100 - ((yValue - minY) / yRange) * 100,
@@ -131,6 +141,8 @@ export class LineChart {
       .join(' '),
   );
 
+  protected readonly backgroundAreaPoints = computed(() => this.createBackgroundAreaPoints());
+
   private resolvedMinY2(): number {
     return this.minY2() ?? this.minY();
   }
@@ -151,11 +163,37 @@ export class LineChart {
       const yValue = this.clampBetween(this.numericValue(record, field), minY, maxY);
       return {
         x: xValue,
+        xLabel: this.recordLabel(record),
         xPosition: ((xValue - minX) / xRange) * 100,
         y: yValue,
         yPosition: 100 - ((yValue - minY) / yRange) * 100,
       };
     });
+  }
+
+  private createBackgroundAreaPoints(): string {
+    const points = this.records().flatMap((record) => {
+      const x = this.optionalNumericValue(record, this.xField());
+      const y = this.optionalNumericValue(record, this.backgroundYField());
+      return x === null || y === null ? [] : [{ x, y }];
+    });
+    if (!points.length) return '';
+
+    const minX = this.minX();
+    const maxX = this.validMaximum(minX, this.maxX());
+    const backgroundValues = points.map((point) => point.y);
+    const minBackground = Math.min(...backgroundValues) * 0.95;
+    const maxBackground = this.validMaximum(
+      minBackground,
+      Math.max(0, ...backgroundValues) * 1.05,
+    );
+    const line = points.map((point) => {
+      const x = ((this.clamp(point.x, minX, maxX) - minX) / (maxX - minX)) * 100;
+      const y = 100 - ((point.y - minBackground) / (maxBackground - minBackground)) * 50;
+      return { x, y };
+    });
+    const linePoints = line.map((point) => `${point.x},${point.y}`).join(' ');
+    return `0,100 0,${line[0].y} ${linePoints} 100,${line[line.length - 1].y} 100,100`;
   }
 
   protected showCrosshair(event: MouseEvent): void {
@@ -170,6 +208,31 @@ export class LineChart {
     const minX = this.minX();
     const maxX = this.validMaximum(minX, this.maxX());
     const xValue = minX + ((maxX - minX) * xPosition) / 100;
+    if (this.xLabelField()) {
+      const point = this.nearestPoint(xPosition, this.chartPoints());
+      const point2 = this.nearestPoint(xPosition, this.chartPoints2());
+      this.crosshair.set(
+        point === null
+          ? null
+          : {
+              x: point.xPosition,
+              xLabel: point.xLabel,
+              y: point.yPosition,
+              yLabel: this.formatLabel(point.y, this.yAxisPipe(), this.yAxisPipeArgs()),
+              ...(point2 === null
+                ? {}
+                : {
+                    y2: point2.yPosition,
+                    yLabel2: this.formatLabel(
+                      point2.y,
+                      this.yAxisPipe2() ?? this.yAxisPipe(),
+                      this.yAxisPipeArgs2() ?? this.yAxisPipeArgs(),
+                    ),
+                  }),
+            },
+      );
+      return;
+    }
     const yValue = this.interpolatedYValue(xValue);
     const yValue2 = this.yField2() ? this.interpolatedYValue(xValue, this.chartPoints2()) : null;
     this.crosshair.set(
@@ -196,6 +259,17 @@ export class LineChart {
 
   protected hideCrosshair(): void {
     this.crosshair.set(null);
+  }
+
+  private nearestPoint(xPosition: number, points: readonly ChartPoint[]): ChartPoint | null {
+    return points.reduce<ChartPoint | null>(
+      (nearest, point) =>
+        nearest === null ||
+        Math.abs(point.xPosition - xPosition) < Math.abs(nearest.xPosition - xPosition)
+          ? point
+          : nearest,
+      null,
+    );
   }
 
   private interpolatedYValue(
@@ -289,6 +363,18 @@ export class LineChart {
     const value = (record as Record<string, unknown>)[field];
     const number = typeof value === 'number' ? value : Number(value);
     return Number.isFinite(number) ? number : 0;
+  }
+
+  private recordLabel(record: object): string {
+    const field = this.xLabelField();
+    return field ? String((record as Record<string, unknown>)[field] ?? '') : '';
+  }
+
+  private optionalNumericValue(record: object, field: string): number | null {
+    const value = (record as Record<string, unknown>)[field];
+    if (value === null || value === undefined || value === '') return null;
+    const number = typeof value === 'number' ? value : Number(value);
+    return Number.isFinite(number) ? number : null;
   }
 
   private validMaximum(minimum: number, maximum: number): number {

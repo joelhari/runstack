@@ -1,17 +1,18 @@
 import { AsyncPipe, DatePipe } from '@angular/common';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { map, shareReplay, switchMap } from 'rxjs';
 import { ActivityService } from '../../services/activity.service';
 import { Charts } from './charts/charts';
 import { Details } from './details/details';
 import { Laps } from './laps/laps';
+import { Header } from '../../components/header/header';
 
 type AnalysisTab = 'details' | 'charts' | 'laps';
 
 @Component({
-  imports: [AsyncPipe, Charts, DatePipe, Details, Laps, RouterLink],
+  imports: [AsyncPipe, Charts, DatePipe, Details, Laps, Header],
   selector: 'app-activity',
   styleUrl: './activity.page.scss',
   templateUrl: './activity.page.html',
