@@ -27,10 +27,19 @@ export class ActivitiesPage {
   private readonly refreshActivities$ = new Subject<void>();
   readonly page = signal(0);
   readonly pageSize = PAGE_SIZE;
+  readonly sort = signal('date,desc');
+
+  readonly tableRows: Array<Array<string>> = [
+    ['name', 'Activity'],
+    ['date', 'Date'],
+    ['distance', 'Distance'],
+    ['duration', 'Duration'],
+    ['averagePace', 'Average pace'],
+  ];
 
   readonly activitiesPage$ = this.refreshActivities$.pipe(
     startWith(undefined),
-    switchMap(() => this.activityService.getAll(this.page(), this.pageSize)),
+    switchMap(() => this.activityService.getAll(this.page(), this.pageSize, this.sort())),
   );
   readonly isUploadModalOpen = signal(false);
   readonly selectedFiles = signal<File[]>([]);
@@ -153,6 +162,11 @@ export class ActivitiesPage {
       this.page.update((page) => page + 1);
       this.refreshActivities$.next();
     }
+  }
+
+  sortBy(field: string, asc: boolean): void {
+    this.sort.update((sort) => `${field},${asc ? 'asc' : 'desc'}`);
+    this.refreshActivities$.next();
   }
 
   @HostListener('document:keydown.escape')

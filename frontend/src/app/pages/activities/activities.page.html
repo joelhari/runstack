@@ -30,13 +30,30 @@
     @if (activityPage.content.length) {
       <div class="flex-fill overflow-auto table-responsive min-h-0 scrollbar-width-none mb-4">
         <table class="table table-hover align-middle mb-0 text-nowrap" aria-label="Activities">
-          <thead class="table-secondary position-sticky top-0 z-1 pe-none">
+          <thead class="table-secondary position-sticky top-0 z-1">
             <tr>
-              <th scope="col">Activity</th>
-              <th scope="col">Date</th>
-              <th scope="col">Distance</th>
-              <th scope="col">Duration</th>
-              <th scope="col">Average pace</th>
+              @let field = sort().split(',').at(0);
+              @let asc = (sort().split(',').at(1) ?? 'asc') == 'asc';
+
+              @for (row of tableRows; track row.at(0)) {
+                @let rowField = row.at(0) ?? '';
+                @let rowName = row.at(1) ?? '';
+                <th scope="col">
+                  <a class="" type="button" (click)="sortBy(rowField, field == rowField && !asc)">
+                    {{ rowName }}
+                    @if (field == rowField) {
+                      @if (asc) {
+                        <i class="bi bi-caret-up-fill"></i>
+                      } @else {
+                        <i class="bi bi-caret-down-fill"></i>
+                      }
+                    } @else {
+                      <!-- Using an invisible icon to avoid excessive table resizing -->
+                      <i class="bi bi-caret-up-fill opacity-0"></i>
+                    }
+                  </a>
+                </th>
+              }
             </tr>
           </thead>
           <tbody>
