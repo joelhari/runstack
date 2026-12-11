@@ -10,6 +10,8 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -30,8 +32,8 @@ public class ActivityService {
         this.fitActivityParser = fitActivityParser;
     }
 
-    public List<Activity> getAllActivities() {
-        return activityRepository.findAll();
+    public Page<Activity> getAllActivities(Pageable pageable) {
+        return activityRepository.findAll(pageable);
     }
 
     @Transactional(readOnly = true)

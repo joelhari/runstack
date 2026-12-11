@@ -9,6 +9,9 @@ import java.util.List;
 import java.time.Duration;
 import java.time.Instant;
 
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,13 +25,15 @@ class ActivityControllerTests {
         Activity activity = new Activity();
         activity.setId(42L);
         activity.setName("Morning run");
-        when(service.getAllActivities()).thenReturn(List.of(activity));
+        when(service.getAllActivities(PageRequest.of(0, 20, Sort.by(Sort.Direction.DESC, "date"))))
+                .thenReturn(new PageImpl<>(List.of(activity)));
         ActivityController controller = new ActivityController(new ActivityMapper(), service);
 
-        ResponseEntity<List<ActivityDTO>> response = controller.getAllActivities();
+        ResponseEntity<org.springframework.data.domain.Page<ActivityDTO>> response = controller.getAllActivities(
+                PageRequest.of(0, 20, Sort.by(Sort.Direction.DESC, "date")));
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).singleElement().satisfies(activityDTO -> {
+        assertThat(response.getBody().getContent()).singleElement().satisfies(activityDTO -> {
             assertThat(activityDTO.id()).isEqualTo(42L);
             assertThat(activityDTO.name()).isEqualTo("Morning run");
         });

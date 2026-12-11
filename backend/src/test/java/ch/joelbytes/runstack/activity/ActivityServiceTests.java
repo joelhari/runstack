@@ -14,6 +14,8 @@ import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.web.server.ResponseStatusException;
@@ -21,16 +23,17 @@ import org.springframework.web.server.ResponseStatusException;
 class ActivityServiceTests {
 
     @Test
-    void getsAllActivitiesFromRepository() {
+    void getsPagedActivitiesFromRepository() {
         ActivityRepository repository = mock(ActivityRepository.class);
         Activity activity = new Activity();
-        when(repository.findAll()).thenReturn(List.of(activity));
+        PageRequest pageRequest = PageRequest.of(0, 20);
+        when(repository.findAll(pageRequest)).thenReturn(new PageImpl<>(List.of(activity)));
         ActivityService service = new ActivityService(repository, mock(FitActivityParser.class));
 
-        List<Activity> result = service.getAllActivities();
+        var result = service.getAllActivities(pageRequest);
 
-        assertThat(result).containsExactly(activity);
-        verify(repository).findAll();
+        assertThat(result.getContent()).containsExactly(activity);
+        verify(repository).findAll(pageRequest);
     }
 
     @Test

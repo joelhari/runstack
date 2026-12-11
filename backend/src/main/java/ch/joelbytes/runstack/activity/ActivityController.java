@@ -2,12 +2,15 @@ package ch.joelbytes.runstack.activity;
 
 import java.time.Instant;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -33,9 +36,12 @@ public class ActivityController {
     }
 
     @GetMapping
-    public ResponseEntity<List<ActivityDTO>> getAllActivities() {
-        List<Activity> activities = activityService.getAllActivities();
-        List<ActivityDTO> activityDTOs = activities.stream().map(activityMapper::toActivityDTO).collect(Collectors.toList());
+    public ResponseEntity<Page<ActivityDTO>> getAllActivities(
+        @PageableDefault(size = 20, sort = "date", direction = Sort.Direction.DESC)
+        Pageable pageable
+    ) {
+        Page<ActivityDTO> activityDTOs = activityService.getAllActivities(pageable)
+                .map(activityMapper::toActivityDTO);
         return ResponseEntity.ok().body(activityDTOs);
     }
 
