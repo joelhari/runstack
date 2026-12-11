@@ -1,12 +1,18 @@
 import { AsyncPipe, DatePipe, DecimalPipe } from '@angular/common';
-import { Component, DestroyRef, HostListener, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, computed, DestroyRef, HostListener, inject, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { Header } from '../../components/header/header';
 import { DurationPipe } from '../../pipes/duration.pipe';
-import { finalize, forkJoin, startWith, Subject, switchMap } from 'rxjs';
+import { finalize, forkJoin, map, startWith, Subject, switchMap } from 'rxjs';
 import { ActivityService } from '../../services/activity.service';
 import { ConnectApiService } from '../../services/connect-api.service';
+import { ActivityPage } from '../../models/activity-page';
+
+
+const PAGE_SIZE: number = 15;
+const PAGINATION_SIZE: number = 7;
+
 
 @Component({
   imports: [AsyncPipe, DatePipe, DecimalPipe, DurationPipe, Header, RouterLink],
@@ -19,10 +25,12 @@ export class ActivitiesPage {
   private readonly connectApiService = inject(ConnectApiService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly refreshActivities$ = new Subject<void>();
+  readonly page = signal(0);
+  readonly pageSize = PAGE_SIZE;
 
-  readonly activities$ = this.refreshActivities$.pipe(
+  readonly activitiesPage$ = this.refreshActivities$.pipe(
     startWith(undefined),
-    switchMap(() => this.activityService.getAll()),
+    switchMap(() => this.activityService.getAll(this.page(), this.pageSize)),
   );
   readonly isUploadModalOpen = signal(false);
   readonly selectedFiles = signal<File[]>([]);
@@ -31,6 +39,31 @@ export class ActivitiesPage {
   readonly isSyncing = signal(false);
   readonly syncError = signal<string | null>(null);
   readonly syncMessage = signal<string | null>(null);
+
+  readonly totalPages = toSignal(
+    this.activitiesPage$.pipe(
+      map((page) => page.page.totalPages),
+    ), {initialValue: 0});
+  readonly paginationPages = computed(() => {
+    let _totalPages: number = this.totalPages();
+    if (_totalPages <= PAGINATION_SIZE) {
+      let pagination: Array<number> = new Array(_totalPages);
+      for (let i = 0; i < _totalPages; i++) {
+        pagination[i] = i;
+      }
+      return pagination;
+    } else {
+      let _page: number = this.page();
+      let pagination: Array<number> = new Array(PAGINATION_SIZE);
+      let start: number = Math.min(
+        Math.max(0, _page - Math.floor(PAGINATION_SIZE/2)),
+        _totalPages - PAGINATION_SIZE);
+      for (let i = 0; i < PAGINATION_SIZE; i++) {
+        pagination[i] = start + i;
+      }
+      return pagination;
+    }
+  });
 
   syncActivities(): void {
     this.isSyncing.set(true);
@@ -99,6 +132,27 @@ export class ActivitiesPage {
         error: () =>
           this.uploadError.set('The activities could not all be uploaded. Please try again.'),
       });
+  }
+
+  previousPage(activityPage: ActivityPage): void {
+    if (this.page() > 0) {
+      this.page.update((page) => page - 1);
+      this.refreshActivities$.next();
+    }
+  }
+
+  toPage(page: number): void {
+    if (0 <= page && page < this.totalPages()) {
+      this.page.update((p) => page);
+      this.refreshActivities$.next();
+    }
+  }
+
+  nextPage(totalPages: number): void {
+    if (this.page() + 1 < totalPages) {
+      this.page.update((page) => page + 1);
+      this.refreshActivities$.next();
+    }
   }
 
   @HostListener('document:keydown.escape')

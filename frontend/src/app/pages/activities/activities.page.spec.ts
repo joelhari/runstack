@@ -18,16 +18,22 @@ describe('ActivitiesPage', () => {
           provide: ActivityService,
           useValue: {
             getAll: () =>
-              of([
-                {
+              of({
+                content: [{
                   id: 1,
                   name: 'Morning run',
                   date: '2026-11-18',
                   distance: 5,
                   duration: 1_800_000,
                   averagePace: 360_000,
-                },
-              ]),
+                }],
+                number: 0,
+                size: 20,
+                totalElements: 1,
+                totalPages: 1,
+                first: true,
+                last: true,
+              }),
             upload: () => of({}),
           },
         },
