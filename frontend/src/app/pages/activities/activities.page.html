@@ -26,21 +26,38 @@
   @if (syncError(); as error) {
     <div class="alert alert-danger" role="alert">{{ error }}</div>
   }
-  @if (activities$ | async; as activities) {
-    @if (activities.length) {
-      <div class="flex-fill overflow-auto table-responsive min-h-0 scrollbar-width-none">
+  @if (activitiesPage$ | async; as activityPage) {
+    @if (activityPage.content.length) {
+      <div class="flex-fill overflow-auto table-responsive min-h-0 scrollbar-width-none mb-4">
         <table class="table table-hover align-middle mb-0 text-nowrap" aria-label="Activities">
-          <thead class="table-secondary position-sticky top-0 z-1 pe-none">
+          <thead class="table-secondary position-sticky top-0 z-1">
             <tr>
-              <th scope="col">Activity</th>
-              <th scope="col">Date</th>
-              <th scope="col">Distance</th>
-              <th scope="col">Duration</th>
-              <th scope="col">Average pace</th>
+              @let field = sort().split(',').at(0);
+              @let asc = (sort().split(',').at(1) ?? 'asc') == 'asc';
+
+              @for (row of tableRows; track row.at(0)) {
+                @let rowField = row.at(0) ?? '';
+                @let rowName = row.at(1) ?? '';
+                <th scope="col">
+                  <a class="" type="button" (click)="sortBy(rowField, field == rowField && !asc)">
+                    {{ rowName }}
+                    @if (field == rowField) {
+                      @if (asc) {
+                        <i class="bi bi-caret-up-fill"></i>
+                      } @else {
+                        <i class="bi bi-caret-down-fill"></i>
+                      }
+                    } @else {
+                      <!-- Using an invisible icon to avoid excessive table resizing -->
+                      <i class="bi bi-caret-up-fill opacity-0"></i>
+                    }
+                  </a>
+                </th>
+              }
             </tr>
           </thead>
           <tbody>
-            @for (activity of activities; track activity.id) {
+            @for (activity of activityPage.content; track activity.id) {
               <tr role="button" [routerLink]="['/activities/activity', activity.id]">
                 <th scope="row">
                   <a
@@ -63,6 +80,24 @@
           </tbody>
         </table>
       </div>
+      @let pages = paginationPages();
+      @if (pages.length) {
+        <nav aria-label="Activity pages">
+          <ul class="pagination justify-content-end">
+            <li class="page-item"><a class="page-link" type="button" (click)="previousPage()">Previous</a></li>
+              @if ((pages.at(0) ?? 0) > 0) {
+                <li class="page-item pe-none" disabled><a class="page-link" type="button">...</a></li>
+              }
+              @for (p of pages; track p) {
+                <li class="page-item" [class.active]="page() == p"><a class="page-link" type="button" (click)="toPage(p)">{{p+1}}</a></li>
+              }
+              @if ((pages.at(-1) ?? totalPages() - 1) < totalPages() - 1) {
+                <li class="page-item pe-none" disabled><a class="page-link" type="button">...</a></li>
+              }
+            <li class="page-item"><a class="page-link" type="button" (click)="nextPage()">Next</a></li>
+          </ul>
+        </nav>
+      }
     } @else {
       <p class="text-body-secondary" role="status">No activities yet.</p>
     }

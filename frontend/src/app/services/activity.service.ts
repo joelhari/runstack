@@ -5,13 +5,16 @@ import { Activity } from '../models/activity';
 import { ActivityLap } from '../models/activity-lap';
 import { AggregatedActivityRecords } from '../models/activity-record';
 import { ActivitySummary, ActivitySummaryInterval } from '../models/activity-summary';
+import { ActivityPage } from '../models/activity-page';
 
 @Service()
 export class ActivityService {
   private readonly http = inject(HttpClient);
 
-  getAll(): Observable<Activity[]> {
-    return this.http.get<Activity[]>('/api/v1/activity');
+  getAll(page = 0, size = 20, sort = 'date,desc'): Observable<ActivityPage> {
+    return this.http.get<ActivityPage>('/api/v1/activity', {
+      params: { page, size, sort },
+    });
   }
 
   getSummaries(

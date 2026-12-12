@@ -36,9 +36,9 @@ describe('ActivityService', () => {
   it('gets all activities from the activity endpoint', () => {
     service.getAll().subscribe();
 
-    const request = httpTesting.expectOne('/api/v1/activity');
+    const request = httpTesting.expectOne('/api/v1/activity?page=0&size=20&sort=date,desc');
     expect(request.request.method).toBe('GET');
-    request.flush([]);
+    request.flush({ content: [] });
   });
 
   it('gets activity summaries for a date range and interval', () => {
