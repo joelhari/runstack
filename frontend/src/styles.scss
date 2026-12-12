@@ -1,7 +1,17 @@
 /* You can add global styles to this file, and also import other style files */
 
-@import 'bootstrap/dist/css/bootstrap.min.css';
-@import 'bootstrap-icons/font/bootstrap-icons.css';
+@use 'bootstrap/scss/bootstrap' with (
+  $zindex-levels: (
+    n2: -2,
+    n1: -1,
+    0: 0,
+    1: 1,
+    2: 2,
+    3: 3
+  )
+);
+
+@use 'bootstrap-icons/font/bootstrap-icons.css';
 
 
 .min-h-0 {

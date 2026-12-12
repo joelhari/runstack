@@ -54,6 +54,15 @@
   vector-effect: non-scaling-stroke;
 }
 
+.line-chart-point {
+  width: 0.5rem;
+  height: 0.5rem;
+  transform: translate(-50%, -50%);
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background-color: var(--bs-white, #fff);
+}
+
 .line-chart-background-area polygon {
   fill: var(--bs-secondary-color, #6c757d);
   fill-opacity: 0.16;

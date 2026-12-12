@@ -35,6 +35,7 @@ describe('LineChart', () => {
     ]);
     fixture.componentRef.setInput('xField', 'distance');
     fixture.componentRef.setInput('yField', 'elevation');
+    fixture.componentRef.setInput('xLabelField', 'label');
     fixture.componentRef.setInput('minX', 0);
     fixture.componentRef.setInput('maxX', 100);
     fixture.componentRef.setInput('minY', 10);
@@ -43,6 +44,36 @@ describe('LineChart', () => {
 
     const polyline = fixture.nativeElement.querySelector('polyline');
     expect(polyline.getAttribute('points')).toBe('0,100 50,50 100,0');
+  });
+
+  it('draws a circle at every data point', () => {
+    fixture.componentRef.setInput('records', [
+      { distance: 0, elevation: 10 },
+      { distance: 50, elevation: 15 },
+      { distance: 100, elevation: 20 },
+    ]);
+    fixture.componentRef.setInput('xField', 'distance');
+    fixture.componentRef.setInput('yField', 'elevation');
+    fixture.componentRef.setInput('xLabelField', 'label');
+    fixture.componentRef.setInput('minX', 0);
+    fixture.componentRef.setInput('maxX', 100);
+    fixture.componentRef.setInput('minY', 10);
+    fixture.componentRef.setInput('maxY', 20);
+    fixture.detectChanges();
+
+    const circles = fixture.nativeElement.querySelectorAll('.line-chart-point');
+    expect(circles).toHaveLength(3);
+    expect(circles[1].style.left).toBe('50%');
+    expect(circles[1].style.top).toBe('50%');
+  });
+
+  it('does not draw point markers without x-axis labels', () => {
+    fixture.componentRef.setInput('records', [{ distance: 0, elevation: 10 }]);
+    fixture.componentRef.setInput('xField', 'distance');
+    fixture.componentRef.setInput('yField', 'elevation');
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelectorAll('.line-chart-point')).toHaveLength(0);
   });
 
   it('uses the selected Bootstrap color for the line', () => {
@@ -214,7 +245,7 @@ describe('LineChart', () => {
 
     const horizontal = plot.querySelector('.border-success-subtle') as HTMLElement;
     const vertical = Array.from(plot.children).find(
-      (element) => element.classList.contains('border-end') && element.classList.contains('z-1'),
+      (element) => element.classList.contains('border-end') && element.classList.contains('z-n1'),
     ) as HTMLElement;
     expect(horizontal.classList.contains('invisible')).toBe(false);
     expect(vertical.classList.contains('invisible')).toBe(false);
@@ -273,7 +304,7 @@ describe('LineChart', () => {
     fixture.detectChanges();
 
     const vertical = Array.from(plot.children).find(
-      (element) => element.classList.contains('border-end') && element.classList.contains('z-1'),
+      (element) => element.classList.contains('border-end') && element.classList.contains('z-n1'),
     ) as HTMLElement;
     expect(vertical.style.left).toBe('50%');
     expect(fixture.nativeElement.textContent).toContain('02/2026');
