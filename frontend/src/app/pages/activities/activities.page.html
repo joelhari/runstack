@@ -84,7 +84,7 @@
       @if (pages.length) {
         <nav aria-label="Activity pages">
           <ul class="pagination justify-content-end">
-            <li class="page-item"><a class="page-link" type="button" (click)="previousPage(activityPage)">Previous</a></li>
+            <li class="page-item"><a class="page-link" type="button" (click)="previousPage()">Previous</a></li>
               @if ((pages.at(0) ?? 0) > 0) {
                 <li class="page-item pe-none" disabled><a class="page-link" type="button">...</a></li>
               }
@@ -94,7 +94,7 @@
               @if ((pages.at(-1) ?? totalPages() - 1) < totalPages() - 1) {
                 <li class="page-item pe-none" disabled><a class="page-link" type="button">...</a></li>
               }
-            <li class="page-item"><a class="page-link" type="button" (click)="nextPage(activityPage.page.totalPages)">Next</a></li>
+            <li class="page-item"><a class="page-link" type="button" (click)="nextPage()">Next</a></li>
           </ul>
         </nav>
       }

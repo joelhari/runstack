@@ -27,12 +27,12 @@ describe('ActivitiesPage', () => {
                   duration: 1_800_000,
                   averagePace: 360_000,
                 }],
-                number: 0,
-                size: 20,
-                totalElements: 1,
-                totalPages: 1,
-                first: true,
-                last: true,
+                page: {
+                  number: 0,
+                  size: 20,
+                  totalElements: 1,
+                  totalPages: 1,
+                }
               }),
             upload: () => of({}),
           },

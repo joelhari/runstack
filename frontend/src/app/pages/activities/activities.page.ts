@@ -7,7 +7,6 @@ import { DurationPipe } from '../../pipes/duration.pipe';
 import { finalize, forkJoin, map, startWith, Subject, switchMap } from 'rxjs';
 import { ActivityService } from '../../services/activity.service';
 import { ConnectApiService } from '../../services/connect-api.service';
-import { ActivityPage } from '../../models/activity-page';
 
 
 const PAGE_SIZE: number = 15;
@@ -143,7 +142,7 @@ export class ActivitiesPage {
       });
   }
 
-  previousPage(activityPage: ActivityPage): void {
+  previousPage(): void {
     if (this.page() > 0) {
       this.page.update((page) => page - 1);
       this.refreshActivities$.next();
@@ -157,8 +156,8 @@ export class ActivitiesPage {
     }
   }
 
-  nextPage(totalPages: number): void {
-    if (this.page() + 1 < totalPages) {
+  nextPage(): void {
+    if (this.page() + 1 < this.totalPages()) {
       this.page.update((page) => page + 1);
       this.refreshActivities$.next();
     }
