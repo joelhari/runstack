@@ -1,4 +1,4 @@
-export type ActivitySummaryInterval = 'week' | 'month';
+export type ActivitySummaryInterval = 'day' | 'week' | 'month';
 
 export interface ActivitySummary {
   from: string;

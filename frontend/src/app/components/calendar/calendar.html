@@ -1,0 +1,35 @@
+@if (weeks$ | async; as weeks) {
+  <div class="w-100 h-100 overflow-auto position-relative" (scroll)="updateVisibleYear($event)">
+    <div style="min-width: 900px;" class="row sticky-top bg-body z-1 border-bottom fs-7 fw-semibold text-uppercase text-body-secondary">
+      <div class="col-2 px-3 py-2 border-end">Year {{ visibleYear() ?? weeks[0].year }}</div>
+      @for (day of ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']; track day) {
+        <div class="col px-3 py-2 text-center">{{ day }}</div>
+      }
+    </div>
+    @for (week of weeks; track week.label) {
+      <div style="min-width: 900px;" class="calendar-week row border-bottom">
+        <div class="col-2 px-3 py-2 border-end d-flex flex-column justify-content-center gap-1 fw-medium">
+          <span>{{ week.label }}</span>
+        </div>
+        @for (day of week.days; track day.date.toISOString()) {
+          <div class="col px-3 py-2 d-flex flex-column align-items-center justify-content-center">
+            @if (day.distance > 0) {
+              <span
+                class="distance-circle fs-7 fw-semibold lh-1 text-center rounded-circle bg-primary"
+                [style.--distance-size]="distanceSize(day.distance)"
+                [attr.aria-label]="distanceLabel(day.distance) + ' kilometers'">
+                {{ distanceLabel(day.distance) }} km
+              </span>
+            } @else {
+              @if (!isFuture(day.date)) {
+                <span class="text-body-tertiary" aria-hidden="true">—</span>
+              }
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+} @else {
+  <p class="text-body-secondary" role="status">Loading running calendar…</p>
+}
