@@ -92,7 +92,7 @@ class ActivityServiceTests {
                         exception -> assertThat(exception.getStatusCode())
                                 .isEqualTo(HttpStatus.BAD_REQUEST));
         assertThatThrownBy(() -> service.getActivitySummaries(
-                instant, instant.plusSeconds(1), "day"))
+                instant, instant.plusSeconds(1), "year"))
                 .isInstanceOfSatisfying(ResponseStatusException.class,
                         exception -> assertThat(exception.getStatusCode())
                                 .isEqualTo(HttpStatus.BAD_REQUEST));

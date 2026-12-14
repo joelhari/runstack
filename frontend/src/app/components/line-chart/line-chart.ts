@@ -103,7 +103,7 @@ export class LineChart {
     );
   });
 
-  private readonly chartPoints = computed<ChartPoint[]>(() => {
+  protected readonly chartPoints = computed<ChartPoint[]>(() => {
     const minX = this.minX();
     const maxX = this.validMaximum(minX, this.maxX());
     const minY = this.minY();
@@ -124,7 +124,7 @@ export class LineChart {
     });
   });
 
-  private readonly chartPoints2 = computed<ChartPoint[]>(() => {
+  protected readonly chartPoints2 = computed<ChartPoint[]>(() => {
     if (!this.yField2()) return [];
     return this.createChartPoints(this.yField2(), this.resolvedMinY2(), this.resolvedMaxY2());
   });

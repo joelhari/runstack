@@ -1,0 +1,11 @@
+
+.calendar-week {
+  min-height: 7rem;
+}
+
+.distance-circle {
+  display: grid;
+  width: var(--distance-size);
+  height: var(--distance-size);
+  place-items: center;
+}

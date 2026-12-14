@@ -25,19 +25,19 @@
       (mouseleave)="hideCrosshair()"
     >
       <div
-        class="position-absolute top-0 bottom-0 border-end z-1 pe-none"
+        class="position-absolute top-0 bottom-0 border-end border-2 translate-middle-x z-n1 pe-none"
         [class.invisible]="!crosshair()"
         [style.left.%]="crosshair()?.x"
       ></div>
       <div
-        class="position-absolute start-0 end-0 border-bottom z-1 pe-none"
+        class="position-absolute start-0 end-0 border-bottom border-2 translate-middle-y z-n1 pe-none"
         [class]="'border-' + color() + '-subtle'"
         [class.invisible]="!crosshair()"
         [style.top.%]="crosshair()?.y"
       ></div>
       @if (yField2()) {
         <div
-          class="position-absolute start-0 end-0 border-bottom z-1 pe-none"
+          class="position-absolute start-0 end-0 border-bottom border-2 translate-middle-y z-n1 pe-none"
           [class]="'border-' + color2() + '-subtle'"
           [class.invisible]="crosshair()?.y2 === undefined"
           [style.top.%]="crosshair()?.y2"
@@ -45,13 +45,13 @@
       }
       @for (line of horizontalGridLines(); track line.position) {
         <div
-          class="grid-line-h position-absolute end-0 border-bottom z-n1"
+          class="grid-line-h position-absolute end-0 border-bottom z-n2"
           [style.top.%]="line.position"
         ></div>
       }
       @for (line of verticalGridLines(); track line.position) {
         <div
-          class="grid-line-v position-absolute top-0 border-end z-n1"
+          class="grid-line-v position-absolute top-0 border-end z-n2"
           [style.left.%]="line.position"
         ></div>
       }
@@ -74,6 +74,21 @@
       >
         <polyline [attr.points]="linePoints()"></polyline>
       </svg>
+      @if (xLabelField()) {
+        <div
+          class="position-absolute top-0 start-0 w-100 h-100 z-3 pe-none"
+          [style.color]="'var(--bs-' + color() + ')'"
+          aria-hidden="true"
+        >
+          @for (point of chartPoints(); track $index) {
+            <span
+              class="line-chart-point position-absolute"
+              [style.left.%]="point.xPosition"
+              [style.top.%]="point.yPosition"
+            ></span>
+          }
+        </div>
+      }
       @if (yField2()) {
         <svg
           class="line-chart-line position-absolute top-0 start-0 w-100 h-100 z-2 pe-none"
@@ -84,6 +99,21 @@
         >
           <polyline [attr.points]="linePoints2()"></polyline>
         </svg>
+        @if (xLabelField()) {
+          <div
+            class="position-absolute top-0 start-0 w-100 h-100 z-3 pe-none"
+            [style.color]="'var(--bs-' + color2() + ')'"
+            aria-hidden="true"
+          >
+            @for (point of chartPoints2(); track $index) {
+              <span
+                class="line-chart-point position-absolute"
+                [style.left.%]="point.xPosition"
+                [style.top.%]="point.yPosition"
+              ></span>
+            }
+          </div>
+        }
       }
     </div>
     <div class="line-chart-right position-relative flex-grow-0 flex-shrink-0">

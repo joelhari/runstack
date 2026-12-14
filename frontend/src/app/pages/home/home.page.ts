@@ -3,6 +3,7 @@ import { Component, inject } from '@angular/core';
 import { map } from 'rxjs';
 import { Header } from '../../components/header/header';
 import { LineChart } from '../../components/line-chart/line-chart';
+import { Calendar } from '../../components/calendar/calendar';
 import { ActivityService } from '../../services/activity.service';
 
 interface WeeklyDistanceChartRecord {
@@ -12,7 +13,7 @@ interface WeeklyDistanceChartRecord {
 }
 
 @Component({
-  imports: [AsyncPipe, Header, LineChart],
+  imports: [AsyncPipe, Header, LineChart, Calendar],
   selector: 'app-home',
   styleUrl: './home.page.scss',
   templateUrl: './home.page.html',
