@@ -3,6 +3,7 @@ package ch.joelbytes.runstack.activity;
 import java.util.Locale;
 
 public enum ActivitySummaryInterval {
+    DAY,
     WEEK,
     MONTH;
 
@@ -10,7 +11,8 @@ public enum ActivitySummaryInterval {
         try {
             return valueOf(value.toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException | NullPointerException exception) {
-            throw new IllegalArgumentException("interval must be either 'week' or 'month'", exception);
+            throw new IllegalArgumentException(
+                    "interval must be either 'day', 'week' or 'month'", exception);
         }
     }
 }

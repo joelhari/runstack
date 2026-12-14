@@ -53,8 +53,16 @@ public class ActivityService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, exception.getMessage(), exception);
         }
 
-        String bucketUnit = interval == ActivitySummaryInterval.WEEK ? "week" : "month";
-        String bucketDuration = interval == ActivitySummaryInterval.WEEK ? "1 week" : "1 month";
+        String bucketUnit = switch (interval) {
+            case DAY -> "day";
+            case WEEK -> "week";
+            case MONTH -> "month";
+        };
+        String bucketDuration = switch (interval) {
+            case DAY -> "1 day";
+            case WEEK -> "1 week";
+            case MONTH -> "1 month";
+        };
         return activityRepository
                 .summarizeByInterval(from, to, bucketUnit, bucketDuration)
                 .stream()
