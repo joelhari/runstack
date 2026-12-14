@@ -1,13 +1,16 @@
-@if (weeks$ | async; as weeks) {
-  <div class="w-100 h-100 overflow-auto position-relative" (scroll)="updateVisibleYear($event)">
-    <div style="min-width: 900px;" class="row sticky-top bg-body z-1 border-bottom fs-7 fw-semibold text-uppercase text-body-secondary">
-      <div class="col-2 px-3 py-2 border-end">Year {{ visibleYear() ?? weeks[0].year }}</div>
+@if (weeks().length > 0) {
+  <app-infinite-scroll
+    class="w-100 h-100 overflow-auto position-relative"
+    (nearBottom)="loadMore()"
+    (scroll)="updateVisibleYear($event)">
+    <div style="min-width: 900px;" class="calendar-header row gx-0 sticky-top bg-body z-1 border-bottom fs-7 fw-semibold text-uppercase text-body-secondary">
+      <div class="col-2 px-3 py-2 border-end">Year {{ visibleYear() ?? weeks()[0].year }}</div>
       @for (day of ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']; track day) {
         <div class="col px-3 py-2 text-center">{{ day }}</div>
       }
     </div>
-    @for (week of weeks; track week.label) {
-      <div style="min-width: 900px;" class="calendar-week row border-bottom">
+    @for (week of weeks(); track week.label) {
+      <div style="min-width: 900px;" class="calendar-week row gx-0 border-bottom" [attr.data-year]="week.year">
         <div class="col-2 px-3 py-2 border-end d-flex flex-column justify-content-center gap-1 fw-medium">
           <span>{{ week.label }}</span>
         </div>
@@ -29,7 +32,10 @@
         }
       </div>
     }
-  </div>
+    @if (loading()) {
+      <p class="text-body-secondary text-center py-3" role="status">Loading previous weeks…</p>
+    }
+  </app-infinite-scroll>
 } @else {
   <p class="text-body-secondary" role="status">Loading running calendar…</p>
 }

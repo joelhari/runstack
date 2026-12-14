@@ -1,6 +1,5 @@
-import { AsyncPipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
-import { map } from 'rxjs';
+import { InfiniteScroll } from '../infinite-scroll/infinite-scroll';
 import { ActivityService } from '../../services/activity.service';
 
 interface CalendarDay {
@@ -15,7 +14,7 @@ interface CalendarWeek {
 }
 
 @Component({
-  imports: [AsyncPipe],
+  imports: [InfiniteScroll],
   selector: 'app-calendar',
   styleUrl: './calendar.scss',
   templateUrl: './calendar.html',
@@ -23,15 +22,17 @@ interface CalendarWeek {
 export class Calendar {
   private readonly activityService = inject(ActivityService);
   private readonly today = this.getToday();
-  private readonly calendarRange = this.getCalendarRange();
-  private readonly weeksToDisplay = Math.round(
-    (this.calendarRange.to.getTime() - this.calendarRange.from.getTime()) / (7 * 86_400_000),
-  );
+  private readonly pageSizeWeeks = 10;
+  private readonly oldestWeekStart = new Date(Date.UTC(2020, 1, 1));
+  private nextPageTo = this.getCurrentWeekStart();
   protected readonly visibleYear = signal<number | null>(null);
+  protected readonly weeks = signal<CalendarWeek[]>([]);
+  protected readonly loading = signal(false);
+  protected readonly hasMore = signal(true);
 
-  protected readonly weeks$ = this.activityService
-    .getSummaries(this.calendarRange.from, this.calendarRange.to, 'day')
-    .pipe(map((summaries) => this.createWeeks(summaries)));
+  constructor() {
+    this.loadMore();
+  }
 
   protected distanceLabel(distance: number): string {
     return distance.toLocaleString('en-US', {
@@ -56,6 +57,31 @@ export class Calendar {
     return date.getTime() > this.today.getTime();
   }
 
+  protected loadMore(): void {
+    if (this.loading() || !this.hasMore()) {
+      return;
+    }
+
+    const to = new Date(this.nextPageTo);
+    const from = new Date(to);
+    from.setUTCDate(from.getUTCDate() - this.pageSizeWeeks * 7);
+    if (from < this.oldestWeekStart) {
+      from.setTime(this.oldestWeekStart.getTime());
+    }
+
+    this.loading.set(true);
+    this.activityService.getSummaries(from, to, 'day').subscribe({
+      next: (summaries) => {
+        const newWeeks = this.createWeeks(from, to, summaries);
+        this.weeks.update((weeks) => [...weeks, ...newWeeks]);
+        this.nextPageTo = from;
+        this.hasMore.set(from > this.oldestWeekStart);
+        this.loading.set(false);
+      },
+      error: () => this.loading.set(false),
+    });
+  }
+
   protected updateVisibleYear(event: Event): void {
     const calendar = event.currentTarget as HTMLElement;
     const header = calendar.querySelector<HTMLElement>('.calendar-header');
@@ -74,15 +100,12 @@ export class Calendar {
     }
   }
 
-  private getCalendarRange(): { from: Date; to: Date } {
-    // ISO week 40 of 2025 starts on Monday, 29 September 2025.
-    const from = new Date(Date.UTC(2025, 8, 29));
-    const to = new Date();
-    to.setUTCHours(0, 0, 0, 0);
-    const daysSinceMonday = (to.getUTCDay() + 6) % 7;
-    to.setUTCDate(to.getUTCDate() - daysSinceMonday + 7);
-
-    return { from, to };
+  private getCurrentWeekStart(): Date {
+    const currentWeek = new Date();
+    currentWeek.setUTCHours(0, 0, 0, 0);
+    const daysSinceMonday = (currentWeek.getUTCDay() + 6) % 7;
+    currentWeek.setUTCDate(currentWeek.getUTCDate() - daysSinceMonday + 7);
+    return currentWeek;
   }
 
   private getToday(): Date {
@@ -91,14 +114,19 @@ export class Calendar {
     return today;
   }
 
-  private createWeeks(summaries: { from: string; distance: number }[]): CalendarWeek[] {
+  private createWeeks(
+    from: Date,
+    to: Date,
+    summaries: { from: string; distance: number }[],
+  ): CalendarWeek[] {
     const distances = new Map(
       summaries.map((summary) => [this.dateKey(new Date(summary.from)), summary.distance]),
     );
     const weeks: CalendarWeek[] = [];
-    const firstDay = new Date(this.calendarRange.from);
+    const weeksToDisplay = Math.round((to.getTime() - from.getTime()) / (7 * 86_400_000));
+    const firstDay = new Date(from);
 
-    for (let weekIndex = 0; weekIndex < this.weeksToDisplay; weekIndex += 1) {
+    for (let weekIndex = 0; weekIndex < weeksToDisplay; weekIndex += 1) {
       const weekStart = new Date(firstDay);
       weekStart.setUTCDate(firstDay.getUTCDate() + weekIndex * 7);
       const days = Array.from({ length: 7 }, (_, dayIndex) => {
@@ -113,8 +141,6 @@ export class Calendar {
         label: this.weekLabel(weekStart, days[6].date),
       });
     }
-
-    this.visibleYear.set(weeks[0]?.year ?? null);
 
     return weeks;
   }
