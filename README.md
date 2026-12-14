@@ -27,9 +27,19 @@ Building those tools presents interesting engineering challenges, including file
 
 ## Features
 
-- Import running activities from FIT files.
+- Import running activities from Garmin .FIT files.
+- Automatically synchronize running activites from Garmin Connect.
+- View total weekly activity distance
 - Explore activity data through charts for metrics such as heart rate and power.
 - Analyze lap pace visually and inspect detailed lap statistics, including heart rate, cadence, power, ascent, and descent.
+
+### Activities summary
+
+![Weekly distance chart and activity calendar on home page](screenshots/home-page.png)
+
+### Activites list
+
+![Paged list of all activites](screenshots/activities-page.png)
 
 ### Activity charts
 
@@ -45,6 +55,7 @@ Building those tools presents interesting engineering challenges, including file
 - Spring Boot backend
 - PostgreSQL database with Flyway migrations
 - Garmin FIT SDK for importing activity files
+- Garmin Connect API for synchronizing activities
 
 ## Current status
 
