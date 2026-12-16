@@ -17,6 +17,7 @@ import {
 } from '../../../../models/activity-record';
 import { DurationPipe } from '../../../../pipes/duration.pipe';
 import { KilometersPipe } from '../../../../pipes/kilometers.pipe';
+import { PacePipe } from '../../../../pipes/pace.pipe';
 import { ActivityService } from '../../../../services/activity.service';
 
 type RecordAxis = 'distance' | 'time';
@@ -58,6 +59,8 @@ export class ActivityRecordChart {
   protected readonly decimalPipe = new DecimalPipe('en-US');
   protected readonly durationPipe = new DurationPipe();
   protected readonly kilometersPipe = new KilometersPipe();
+  protected readonly pacePipe = new PacePipe();
+  
   private readonly rangeFrom = signal(0);
   protected readonly selectedAxis = linkedSignal<RecordAxis>(() => this.axis());
   protected readonly selectedYField = linkedSignal<AggregatedActivityRecordValueField>(() =>
@@ -122,6 +125,15 @@ export class ActivityRecordChart {
       reversed: false,
     },
     {
+      field: 'speed',
+      label: 'Speed (pace)',
+      color: 'primary',
+      minY: 'minimum',
+      pipe: this.pacePipe,
+      pipeArgs: [],
+      reversed: false,
+    },
+    {
       field: 'temperature',
       label: 'Temperature',
       color: 'warning',
@@ -137,6 +149,24 @@ export class ActivityRecordChart {
       minY: 'minimum',
       pipe: this.decimalPipe,
       pipeArgs: ['1.0-1'],
+      reversed: false,
+    },
+    {
+      field: 'verticalRatio',
+      label: 'Vertical ratio',
+      color: 'secondary',
+      minY: 'minimum',
+      pipe: this.decimalPipe,
+      pipeArgs: ['1.0-1'],
+      reversed: false,
+    },
+    {
+      field: 'stepLength',
+      label: 'Step length',
+      color: 'secondary',
+      minY: 'minimum',
+      pipe: this.decimalPipe,
+      pipeArgs: ['1.0-2'],
       reversed: false,
     },
   ];

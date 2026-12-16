@@ -18,7 +18,7 @@
           <div class="col px-3 py-2 d-flex flex-column align-items-center justify-content-center">
             @if (day.distance > 0) {
               <span
-                class="distance-circle fs-7 fw-semibold lh-1 text-center rounded-circle bg-primary"
+                class="distance-circle fs-7 fw-semibold lh-1 text-center rounded-circle bg-primary text-white"
                 [style.--distance-size]="distanceSize(day.distance)"
                 [attr.aria-label]="distanceLabel(day.distance) + ' kilometers'">
                 {{ distanceLabel(day.distance) }} km

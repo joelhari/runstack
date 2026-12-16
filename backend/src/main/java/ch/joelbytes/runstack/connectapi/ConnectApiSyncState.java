@@ -14,6 +14,7 @@ import jakarta.persistence.Table;
 @Table(name = "connect_api_sync_state")
 public class ConnectApiSyncState {
     @Id
+    @Column(name = "id")
     private Short id;
 
     @JdbcTypeCode(SqlTypes.TIMESTAMP)

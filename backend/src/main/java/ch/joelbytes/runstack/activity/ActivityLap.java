@@ -22,6 +22,7 @@ public class ActivityLap {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -35,10 +36,6 @@ public class ActivityLap {
     @Column(name = "started_at")
     private Instant startedAt;
 
-    @JdbcTypeCode(SqlTypes.TIMESTAMP)
-    @Column(name = "ended_at")
-    private Instant endedAt;
-
     @JdbcTypeCode(SqlTypes.INTERVAL_SECOND)
     @Column(name = "elapsed_duration", columnDefinition = "INTERVAL")
     private Duration elapsedDuration;
@@ -47,17 +44,24 @@ public class ActivityLap {
     @Column(name = "timer_duration", columnDefinition = "INTERVAL")
     private Duration timerDuration;
 
+    @Column(name = "distance")
     private Float distance;
 
     @JdbcTypeCode(SqlTypes.INTERVAL_SECOND)
     @Column(name = "average_pace", columnDefinition = "INTERVAL")
     private Duration averagePace;
 
-    @Column(name = "average_speed")
-    private Float averageSpeed;
+    @Column(name = "total_strides")
+    private Long totalStrides;
 
-    @Column(name = "maximum_speed")
-    private Float maximumSpeed;
+    @Column(name = "enhanced_average_speed")
+    private Float enhancedAverageSpeed;
+    
+    @Column(name = "enhanced_maximum_speed")
+    private Float enhancedMaximumSpeed;
+
+    @Column(name = "average_grade_adjusted_speed")
+    private Float averageGradeAdjustedSpeed;
 
     @Column(name = "average_heart_rate")
     private Integer averageHeartRate;
@@ -77,9 +81,50 @@ public class ActivityLap {
     @Column(name = "maximum_power")
     private Integer maximumPower;
 
-    private Integer calories;
-    private Integer ascent;
-    private Integer descent;
+    @Column(name = "normalized_power")
+    private Integer normalizedPower;
+
+    @Column(name = "total_ascent")
+    private Integer totalAscent;
+
+    @Column(name = "total_descent")
+    private Integer totalDescent;
+
+    @Column(name = "average_vertical_oscillation")
+    private Float averageVerticalOscillation;
+
+    @Column(name = "average_stance_time")
+    private Float averageStanceTime;
+
+    @Column(name = "average_vertical_ratio")
+    private Float averageVerticalRatio;
+
+    @Column(name = "average_step_length")
+    private Float averageStepLength;
+
+    @Column(name = "average_temperature")
+    private Integer averageTemperature;
+
+    @Column(name = "minimum_temperature")
+    private Integer minimumTemperature;
+
+    @Column(name = "maximum_temperature")
+    private Integer maximumTemperature;
+
+    @Column(name = "total_calories")
+    private Integer totalCalories;
+
+    @Column(name = "metabolic_calories")
+    private Integer metabolicCalories;
+
+    @Column(name = "enhanced_average_altitude")
+    private Float enhancedAverageAltitude;
+
+    @Column(name = "enhanced_minimum_altitude")
+    private Float enhancedMinimumAltitude;
+
+    @Column(name = "enhanced_maximum_altitude")
+    private Float enhancedMaximumAltitude;
 
     public Long getId() {
         return id;
@@ -101,12 +146,6 @@ public class ActivityLap {
     }
     public void setStartedAt(Instant startedAt) {
         this.startedAt = startedAt;
-    }
-    public Instant getEndedAt() {
-        return endedAt;
-    }
-    public void setEndedAt(Instant endedAt) {
-        this.endedAt = endedAt;
     }
     public Duration getElapsedDuration() {
         return elapsedDuration;
@@ -132,17 +171,29 @@ public class ActivityLap {
     public void setAveragePace(Duration averagePace) {
         this.averagePace = averagePace;
     }
-    public Float getAverageSpeed() {
-        return averageSpeed;
+    public Long getTotalStrides() {
+        return totalStrides;
     }
-    public void setAverageSpeed(Float averageSpeed) {
-        this.averageSpeed = averageSpeed;
+    public void setTotalStrides(Long totalStrides) {
+        this.totalStrides = totalStrides;
     }
-    public Float getMaximumSpeed() {
-        return maximumSpeed;
+    public Float getEnhancedAverageSpeed() {
+        return enhancedAverageSpeed;
     }
-    public void setMaximumSpeed(Float maximumSpeed) {
-        this.maximumSpeed = maximumSpeed;
+    public void setEnhancedAverageSpeed(Float enhancedAverageSpeed) {
+        this.enhancedAverageSpeed = enhancedAverageSpeed;
+    }
+    public Float getEnhancedMaximumSpeed() {
+        return enhancedMaximumSpeed;
+    }
+    public void setEnhancedMaximumSpeed(Float enhancedMaximumSpeed) {
+        this.enhancedMaximumSpeed = enhancedMaximumSpeed;
+    }
+    public Float getAverageGradeAdjustedSpeed() {
+        return averageGradeAdjustedSpeed;
+    }
+    public void setAverageGradeAdjustedSpeed(Float averageGradeAdjustedSpeed) {
+        this.averageGradeAdjustedSpeed = averageGradeAdjustedSpeed;
     }
     public Integer getAverageHeartRate() {
         return averageHeartRate;
@@ -180,22 +231,94 @@ public class ActivityLap {
     public void setMaximumPower(Integer maximumPower) {
         this.maximumPower = maximumPower;
     }
-    public Integer getCalories() {
-        return calories;
+    public Integer getNormalizedPower() {
+        return normalizedPower;
     }
-    public void setCalories(Integer calories) {
-        this.calories = calories;
+    public void setNormalizedPower(Integer normalizedPower) {
+        this.normalizedPower = normalizedPower;
     }
-    public Integer getAscent() {
-        return ascent;
+    public Integer getTotalAscent() {
+        return totalAscent;
     }
-    public void setAscent(Integer ascent) {
-        this.ascent = ascent;
+    public void setTotalAscent(Integer totalAscent) {
+        this.totalAscent = totalAscent;
     }
-    public Integer getDescent() {
-        return descent;
+    public Integer getTotalDescent() {
+        return totalDescent;
     }
-    public void setDescent(Integer descent) {
-        this.descent = descent;
+    public void setTotalDescent(Integer totalDescent) {
+        this.totalDescent = totalDescent;
+    }
+    public Float getAverageVerticalOscillation() {
+        return averageVerticalOscillation;
+    }
+    public void setAverageVerticalOscillation(Float averageVerticalOscillation) {
+        this.averageVerticalOscillation = averageVerticalOscillation;
+    }
+    public Float getAverageStanceTime() {
+        return averageStanceTime;
+    }
+    public void setAverageStanceTime(Float averageStanceTime) {
+        this.averageStanceTime = averageStanceTime;
+    }
+    public Float getAverageVerticalRatio() {
+        return averageVerticalRatio;
+    }
+    public void setAverageVerticalRatio(Float averageVerticalRatio) {
+        this.averageVerticalRatio = averageVerticalRatio;
+    }
+    public Float getAverageStepLength() {
+        return averageStepLength;
+    }
+    public void setAverageStepLength(Float averageStepLength) {
+        this.averageStepLength = averageStepLength;
+    }
+    public Integer getAverageTemperature() {
+        return averageTemperature;
+    }
+    public void setAverageTemperature(Integer averageTemperature) {
+        this.averageTemperature = averageTemperature;
+    }
+    public Integer getMinimumTemperature() {
+        return minimumTemperature;
+    }
+    public void setMinimumTemperature(Integer minimumTemperature) {
+        this.minimumTemperature = minimumTemperature;
+    }
+    public Integer getMaximumTemperature() {
+        return maximumTemperature;
+    }
+    public void setMaximumTemperature(Integer maximumTemperature) {
+        this.maximumTemperature = maximumTemperature;
+    }
+    public Integer getTotalCalories() {
+        return totalCalories;
+    }
+    public void setTotalCalories(Integer totalCalories) {
+        this.totalCalories = totalCalories;
+    }
+    public Integer getMetabolicCalories() {
+        return metabolicCalories;
+    }
+    public void setMetabolicCalories(Integer metabolicCalories) {
+        this.metabolicCalories = metabolicCalories;
+    }
+    public Float getEnhancedAverageAltitude() {
+        return enhancedAverageAltitude;
+    }
+    public void setEnhancedAverageAltitude(Float enhancedAverageAltitude) {
+        this.enhancedAverageAltitude = enhancedAverageAltitude;
+    }
+    public Float getEnhancedMinimumAltitude() {
+        return enhancedMinimumAltitude;
+    }
+    public void setEnhancedMinimumAltitude(Float enhancedMinimumAltitude) {
+        this.enhancedMinimumAltitude = enhancedMinimumAltitude;
+    }
+    public Float getEnhancedMaximumAltitude() {
+        return enhancedMaximumAltitude;
+    }
+    public void setEnhancedMaximumAltitude(Float enhancedMaximumAltitude) {
+        this.enhancedMaximumAltitude = enhancedMaximumAltitude;
     }
 }

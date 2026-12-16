@@ -1,8 +1,33 @@
 export interface Activity {
   id: number;
-  name: string;
-  date: string;
-  distance: number;
-  duration: number;
+  name: string | null;
+  date: string | null;
+  distance: number | null;
+  duration: number | null;
   averagePace: number | null;
+  timerDuration: number | null;
+  totalStrides: number | null;
+  enhancedAverageSpeed: number | null;
+  enhancedMaximumSpeed: number | null;
+  averageGradeAdjustedSpeed: number | null;
+  averagePower: number | null;
+  maximumPower: number | null;
+  normalizedPower: number | null;
+  totalAscent: number | null;
+  totalDescent: number | null;
+  averageVerticalOscillation: number | null;
+  averageStanceTime: number | null;
+  averageVerticalRatio: number | null;
+  averageStepLength: number | null;
+  averageHeartRate: number | null;
+  maximumHeartRate: number | null;
+  averageRunningCadence: number | null;
+  maximumRunningCadence: number | null;
+  averageTemperature: number | null;
+  minimumTemperature: number | null;
+  maximumTemperature: number | null;
+  totalTrainingEffect: number | null;
+  totalAnaerobicTrainingEffect: number | null;
+  totalCalories: number | null;
+  metabolicCalories: number | null;
 }

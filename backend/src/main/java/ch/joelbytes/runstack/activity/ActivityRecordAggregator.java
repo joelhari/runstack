@@ -74,7 +74,8 @@ final class ActivityRecordAggregator {
         private final ValueAccumulator temperature = new ValueAccumulator();
         private final ValueAccumulator verticalOscillation = new ValueAccumulator();
         private final ValueAccumulator groundContactTimeMs = new ValueAccumulator();
-        private final ValueAccumulator respirationRate = new ValueAccumulator();
+        private final ValueAccumulator verticalRatio = new ValueAccumulator();
+        private final ValueAccumulator stepLength = new ValueAccumulator();
 
         void add(double xValue, ActivityRecord record) {
             x.add(xValue);
@@ -91,7 +92,8 @@ final class ActivityRecordAggregator {
             add(temperature, record, ActivityRecord::getTemperature);
             add(verticalOscillation, record, ActivityRecord::getVerticalOscillation);
             add(groundContactTimeMs, record, ActivityRecord::getGroundContactTimeMs);
-            add(respirationRate, record, ActivityRecord::getRespirationRate);
+            add(verticalRatio, record, ActivityRecord::getVerticalRatio);
+            add(stepLength, record, ActivityRecord::getStepLength);
         }
 
         boolean isNotEmpty() {
@@ -115,7 +117,8 @@ final class ActivityRecordAggregator {
                     temperature.toDTO(),
                     verticalOscillation.toDTO(),
                     groundContactTimeMs.toDTO(),
-                    respirationRate.toDTO());
+                    verticalRatio.toDTO(),
+                    stepLength.toDTO());
         }
 
         private static <T extends Number> void add(

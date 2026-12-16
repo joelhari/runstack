@@ -22,6 +22,7 @@ public class ActivityRecord {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -31,14 +32,22 @@ public class ActivityRecord {
     @Column(name = "recorded_at")
     private Instant recordedAt;
 
+    @Column(name = "latitude")
     private Double latitude;
+
+    @Column(name = "longitude")
     private Double longitude;
+
+    @Column(name = "altitude")
     private Float altitude;
 
     @Column(name = "heart_rate")
     private Integer heartRate;
 
+    @Column(name = "speed")
     private Float speed;
+
+    @Column(name = "distance")
     private Float distance;
 
     @JdbcTypeCode(SqlTypes.INTERVAL_SECOND)
@@ -49,8 +58,13 @@ public class ActivityRecord {
     @Column(name = "pace_d", columnDefinition = "INTERVAL")
     private Duration paceD;
 
+    @Column(name = "cadence")
     private Integer cadence;
+
+    @Column(name = "power")
     private Integer power;
+    
+    @Column(name = "temperature")
     private Integer temperature;
 
     @Column(name = "vertical_oscillation")
@@ -59,8 +73,11 @@ public class ActivityRecord {
     @Column(name = "ground_contact_time_ms")
     private Float groundContactTimeMs;
 
-    @Column(name = "respiration_rate")
-    private Integer respirationRate;
+    @Column(name = "vertical_ratio")
+    private Float verticalRatio;
+
+    @Column(name = "step_length")
+    private Float stepLength;
 
     public Long getId() {
         return id;
@@ -155,10 +172,16 @@ public class ActivityRecord {
     public void setGroundContactTimeMs(Float groundContactTimeMs) {
         this.groundContactTimeMs = groundContactTimeMs;
     }
-    public Integer getRespirationRate() {
-        return respirationRate;
+    public Float getVerticalRatio() {
+        return verticalRatio;
     }
-    public void setRespirationRate(Integer respirationRate) {
-        this.respirationRate = respirationRate;
+    public void setVerticalRatio(Float verticalRatio) {
+        this.verticalRatio = verticalRatio;
+    }
+    public Float getStepLength() {
+        return stepLength;
+    }
+    public void setStepLength(Float stepLength) {
+        this.stepLength = stepLength;
     }
 }

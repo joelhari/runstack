@@ -10,6 +10,30 @@ public record ActivityDTO(
         Instant date,
         Float distance,
         Duration duration,
-        Duration averagePace
-) {
-}
+        Duration averagePace,
+        Duration timerDuration,
+        Long totalStrides,
+        Float enhancedAverageSpeed,
+        Float enhancedMaximumSpeed,
+        Float averageGradeAdjustedSpeed,
+        Integer averagePower,
+        Integer maximumPower,
+        Integer normalizedPower,
+        Integer totalAscent,
+        Integer totalDescent,
+        Float averageVerticalOscillation,
+        Float averageStanceTime,
+        Float averageVerticalRatio,
+        Float averageStepLength,
+        Integer averageHeartRate,
+        Integer maximumHeartRate,
+        Integer averageRunningCadence,
+        Integer maximumRunningCadence,
+        Integer averageTemperature,
+        Integer minimumTemperature,
+        Integer maximumTemperature,
+        Float totalTrainingEffect,
+        Float totalAnaerobicTrainingEffect,
+        Integer totalCalories,
+        Integer metabolicCalories
+) {}

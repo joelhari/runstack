@@ -21,7 +21,8 @@ export interface AggregatedActivityRecord {
   temperature: AggregatedValue;
   verticalOscillation: AggregatedValue;
   groundContactTimeMs: AggregatedValue;
-  respirationRate: AggregatedValue;
+  verticalRatio: AggregatedValue;
+  stepLength: AggregatedValue;
 }
 
 export type AggregatedActivityRecordValueField = Exclude<

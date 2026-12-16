@@ -58,6 +58,31 @@ public class FitActivityParser {
         activity.setDate(session.getStartTime().getInstant());
         activity.setDistance(distanceInMetres / 1_000F);
         activity.setDuration(durationFromSeconds(elapsedSeconds));
+        activity.setTimerDuration(durationFromSeconds(session.getTotalTimerTime()));
+        activity.setTotalStrides(session.getTotalStrides());
+        activity.setEnhancedAverageSpeed(session.getEnhancedAvgSpeed());
+        activity.setEnhancedMaximumSpeed(session.getEnhancedMaxSpeed());
+        activity.setAverageGradeAdjustedSpeed(session.getAvgGradeAdjustedSpeed());
+        activity.setAveragePower(session.getAvgPower());
+        activity.setMaximumPower(session.getMaxPower());
+        activity.setNormalizedPower(session.getNormalizedPower());
+        activity.setTotalAscent(session.getTotalAscent());
+        activity.setTotalDescent(session.getTotalDescent());
+        activity.setAverageVerticalOscillation(session.getAvgVerticalOscillation());
+        activity.setAverageStanceTime(session.getAvgStanceTime());
+        activity.setAverageVerticalRatio(session.getAvgVerticalRatio());
+        activity.setAverageStepLength(session.getAvgStepLength());
+        activity.setAverageHeartRate(toInteger(session.getAvgHeartRate()));
+        activity.setMaximumHeartRate(toInteger(session.getMaxHeartRate()));
+        activity.setAverageRunningCadence(toInteger(session.getAvgRunningCadence()));
+        activity.setMaximumRunningCadence(toInteger(session.getMaxRunningCadence()));
+        activity.setAverageTemperature(toInteger(session.getAvgTemperature()));
+        activity.setMinimumTemperature(toInteger(session.getMinTemperature()));
+        activity.setMaximumTemperature(toInteger(session.getMaxTemperature()));
+        activity.setTotalTrainingEffect(session.getTotalTrainingEffect());
+        activity.setTotalAnaerobicTrainingEffect(session.getTotalAnaerobicTrainingEffect());
+        activity.setTotalCalories(session.getTotalCalories());
+        activity.setMetabolicCalories(session.getMetabolicCalories());
         if (distanceInMetres > 0) {
             activity.setAveragePace(Duration.ofMillis(
                     Math.round(elapsedSeconds * 1_000_000D / distanceInMetres)));
@@ -72,16 +97,18 @@ public class FitActivityParser {
         }
         record.setLatitude(toDegrees(message.getPositionLat()));
         record.setLongitude(toDegrees(message.getPositionLong()));
-        record.setAltitude(firstNonNull(message.getEnhancedAltitude(), message.getAltitude()));
+        record.setAltitude(message.getEnhancedAltitude());
         record.setHeartRate(toInteger(message.getHeartRate()));
-        record.setSpeed(message.getSpeed());
+        record.setSpeed(message.getEnhancedSpeed());
         record.setDistance(message.getDistance());
         record.setCadence(toInteger(message.getCadence()));
         record.setPower(message.getPower());
         record.setTemperature(toInteger(message.getTemperature()));
         record.setVerticalOscillation(message.getVerticalOscillation());
         record.setGroundContactTimeMs(message.getStanceTime());
-        record.setRespirationRate(toInteger(message.getRespirationRate()));
+        record.setVerticalRatio(message.getVerticalRatio());
+        record.setStepLength(message.getStepLength());
+
         return record;
     }
 
@@ -91,23 +118,34 @@ public class FitActivityParser {
         if (message.getStartTime() != null) {
             lap.setStartedAt(message.getStartTime().getInstant());
         }
-        if (message.getTimestamp() != null) {
-            lap.setEndedAt(message.getTimestamp().getInstant());
-        }
         lap.setElapsedDuration(durationFromSeconds(message.getTotalElapsedTime()));
         lap.setTimerDuration(durationFromSeconds(message.getTotalTimerTime()));
         lap.setDistance(message.getTotalDistance());
-        lap.setAverageSpeed(message.getAvgSpeed());
-        lap.setMaximumSpeed(message.getMaxSpeed());
+        lap.setTotalStrides(message.getTotalStrides());
+        lap.setEnhancedAverageSpeed(message.getEnhancedAvgSpeed());
+        lap.setEnhancedMaximumSpeed(message.getEnhancedMaxSpeed());
+        lap.setAverageGradeAdjustedSpeed(message.getAvgGradeAdjustedSpeed());
         lap.setAverageHeartRate(toInteger(message.getAvgHeartRate()));
         lap.setMaximumHeartRate(toInteger(message.getMaxHeartRate()));
         lap.setAverageCadence(toInteger(message.getAvgCadence()));
         lap.setMaximumCadence(toInteger(message.getMaxCadence()));
         lap.setAveragePower(message.getAvgPower());
         lap.setMaximumPower(message.getMaxPower());
-        lap.setCalories(message.getTotalCalories());
-        lap.setAscent(message.getTotalAscent());
-        lap.setDescent(message.getTotalDescent());
+        lap.setNormalizedPower(message.getNormalizedPower());
+        lap.setTotalAscent(message.getTotalAscent());
+        lap.setTotalDescent(message.getTotalDescent());
+        lap.setAverageVerticalOscillation(message.getAvgVerticalOscillation());
+        lap.setAverageStanceTime(message.getAvgStanceTime());
+        lap.setAverageVerticalRatio(message.getAvgVerticalRatio());
+        lap.setAverageStepLength(message.getAvgStepLength());
+        lap.setAverageTemperature(toInteger(message.getAvgTemperature()));
+        lap.setMinimumTemperature(toInteger(message.getMinTemperature()));
+        lap.setMaximumTemperature(toInteger(message.getMaxTemperature()));
+        lap.setTotalCalories(message.getTotalCalories());
+        lap.setMetabolicCalories(message.getMetabolicCalories());
+        lap.setEnhancedAverageAltitude(message.getEnhancedAvgAltitude());
+        lap.setEnhancedMinimumAltitude(message.getEnhancedMinAltitude());
+        lap.setEnhancedMaximumAltitude(message.getEnhancedMaxAltitude());
 
         if (message.getTotalTimerTime() != null
                 && message.getTotalDistance() != null
@@ -124,10 +162,6 @@ public class FitActivityParser {
 
     private Integer toInteger(Number value) {
         return value == null ? null : value.intValue();
-    }
-
-    private <T> T firstNonNull(T preferred, T fallback) {
-        return preferred != null ? preferred : fallback;
     }
 
     private Duration durationFromSeconds(Float seconds) {
