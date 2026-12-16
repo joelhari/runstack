@@ -22,6 +22,7 @@ public class ActivityLap {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -43,16 +44,23 @@ public class ActivityLap {
     @Column(name = "timer_duration", columnDefinition = "INTERVAL")
     private Duration timerDuration;
 
+    @Column(name = "distance")
     private Float distance;
 
     @JdbcTypeCode(SqlTypes.INTERVAL_SECOND)
     @Column(name = "average_pace", columnDefinition = "INTERVAL")
     private Duration averagePace;
 
+    @Column(name = "total_strides")
     private Long totalStrides;
 
+    @Column(name = "enhanced_average_speed")
     private Float enhancedAverageSpeed;
+    
+    @Column(name = "enhanced_maximum_speed")
     private Float enhancedMaximumSpeed;
+
+    @Column(name = "average_grade_adjusted_speed")
     private Float averageGradeAdjustedSpeed;
 
     @Column(name = "average_heart_rate")
@@ -73,20 +81,49 @@ public class ActivityLap {
     @Column(name = "maximum_power")
     private Integer maximumPower;
 
+    @Column(name = "normalized_power")
     private Integer normalizedPower;
+
+    @Column(name = "total_ascent")
     private Integer totalAscent;
+
+    @Column(name = "total_descent")
     private Integer totalDescent;
+
+    @Column(name = "average_vertical_oscillation")
     private Float averageVerticalOscillation;
+
+    @Column(name = "average_stance_time")
     private Float averageStanceTime;
+
+    @Column(name = "average_vertical_ratio")
     private Float averageVerticalRatio;
+
+    @Column(name = "average_step_length")
     private Float averageStepLength;
+
+    @Column(name = "average_temperature")
     private Integer averageTemperature;
+
+    @Column(name = "minimum_temperature")
     private Integer minimumTemperature;
+
+    @Column(name = "maximum_temperature")
     private Integer maximumTemperature;
+
+    @Column(name = "total_calories")
     private Integer totalCalories;
+
+    @Column(name = "metabolic_calories")
     private Integer metabolicCalories;
+
+    @Column(name = "enhanced_average_altitude")
     private Float enhancedAverageAltitude;
+
+    @Column(name = "enhanced_minimum_altitude")
     private Float enhancedMinimumAltitude;
+
+    @Column(name = "enhanced_maximum_altitude")
     private Float enhancedMaximumAltitude;
 
     public Long getId() {

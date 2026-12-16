@@ -26,11 +26,13 @@ public class Activity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
     private Long id;
 
     @Column(name = "fit_file_hash", length = 64, unique = true)
     private String fitFileHash;
 
+    @Column(name = "name")
     private String name;
 
     @CreationTimestamp
@@ -44,13 +46,14 @@ public class Activity {
     private Instant updatedAt;
 
     @JdbcTypeCode(SqlTypes.TIMESTAMP)
-    @Column
+    @Column(name = "date")
     private Instant date;
 
+    @Column(name = "distance")
     private Float distance;
 
     @JdbcTypeCode(SqlTypes.INTERVAL_SECOND)
-    @Column(columnDefinition = "INTERVAL")
+    @Column(name = "duration", columnDefinition = "INTERVAL")
     private Duration duration;
 
     @JdbcTypeCode(SqlTypes.INTERVAL_SECOND)
@@ -61,29 +64,76 @@ public class Activity {
     @Column(name = "timer_duration", columnDefinition = "INTERVAL")
     private Duration timerDuration;
 
+    @Column(name = "total_strides")
     private Long totalStrides;
+
+    @Column(name = "enhanced_average_speed")
     private Float enhancedAverageSpeed;
+
+    @Column(name = "enhanced_maximum_speed")
     private Float enhancedMaximumSpeed;
+
+    @Column(name = "average_grade_adjusted_speed")
     private Float averageGradeAdjustedSpeed;
+    
+    @Column(name = "average_power")
     private Integer averagePower;
+
+    @Column(name = "maximum_power")
     private Integer maximumPower;
+
+    @Column(name = "normalized_power")
     private Integer normalizedPower;
+
+    @Column(name = "total_ascent")
     private Integer totalAscent;
+
+    @Column(name = "total_descent")
     private Integer totalDescent;
+
+    @Column(name = "average_vertical_oscillation")
     private Float averageVerticalOscillation;
+
+    @Column(name = "average_stance_time")
     private Float averageStanceTime;
+
+    @Column(name = "average_vertical_ratio")
     private Float averageVerticalRatio;
+
+    @Column(name = "average_step_length")
     private Float averageStepLength;
+
+    @Column(name = "average_heart_rate")
     private Integer averageHeartRate;
+
+    @Column(name = "maximum_heart_rate")
     private Integer maximumHeartRate;
+
+    @Column(name = "average_running_cadence")
     private Integer averageRunningCadence;
+
+    @Column(name = "maximum_running_cadence")
     private Integer maximumRunningCadence;
+    
+    @Column(name = "average_temperature")
     private Integer averageTemperature;
+
+    @Column(name = "minimum_temperature")
     private Integer minimumTemperature;
+
+    @Column(name = "maximum_temperature")
     private Integer maximumTemperature;
+
+    @Column(name = "total_training_effect")
     private Float totalTrainingEffect;
+
+    @Column(name = "total_anaerobic_training_effect")
     private Float totalAnaerobicTrainingEffect;
+
+    @Column(name = "total_calories")
     private Integer totalCalories;
+    
+    @Column(name = "metabolic_calories")
     private Integer metabolicCalories;
 
     @OneToMany(mappedBy = "activity", cascade = CascadeType.ALL, orphanRemoval = true)
