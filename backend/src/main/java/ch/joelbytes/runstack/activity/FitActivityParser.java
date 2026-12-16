@@ -58,6 +58,31 @@ public class FitActivityParser {
         activity.setDate(session.getStartTime().getInstant());
         activity.setDistance(distanceInMetres / 1_000F);
         activity.setDuration(durationFromSeconds(elapsedSeconds));
+        activity.setTimerDuration(durationFromSeconds(session.getTotalTimerTime()));
+        activity.setTotalStrides(session.getTotalStrides());
+        activity.setEnhancedAverageSpeed(session.getEnhancedAvgSpeed());
+        activity.setEnhancedMaximumSpeed(session.getEnhancedMaxSpeed());
+        activity.setAverageGradeAdjustedSpeed(session.getAvgGradeAdjustedSpeed());
+        activity.setAveragePower(session.getAvgPower());
+        activity.setMaximumPower(session.getMaxPower());
+        activity.setNormalizedPower(session.getNormalizedPower());
+        activity.setTotalAscent(session.getTotalAscent());
+        activity.setTotalDescent(session.getTotalDescent());
+        activity.setAverageVerticalOscillation(session.getAvgVerticalOscillation());
+        activity.setAverageStanceTime(session.getAvgStanceTime());
+        activity.setAverageVerticalRatio(session.getAvgVerticalRatio());
+        activity.setAverageStepLength(session.getAvgStepLength());
+        activity.setAverageHeartRate(toInteger(session.getAvgHeartRate()));
+        activity.setMaximumHeartRate(toInteger(session.getMaxHeartRate()));
+        activity.setAverageRunningCadence(toInteger(session.getAvgRunningCadence()));
+        activity.setMaximumRunningCadence(toInteger(session.getMaxRunningCadence()));
+        activity.setAverageTemperature(toInteger(session.getAvgTemperature()));
+        activity.setMinimumTemperature(toInteger(session.getMinTemperature()));
+        activity.setMaximumTemperature(toInteger(session.getMaxTemperature()));
+        activity.setTotalTrainingEffect(session.getTotalTrainingEffect());
+        activity.setTotalAnaerobicTrainingEffect(session.getTotalAnaerobicTrainingEffect());
+        activity.setTotalCalories(session.getTotalCalories());
+        activity.setMetabolicCalories(session.getMetabolicCalories());
         if (distanceInMetres > 0) {
             activity.setAveragePace(Duration.ofMillis(
                     Math.round(elapsedSeconds * 1_000_000D / distanceInMetres)));

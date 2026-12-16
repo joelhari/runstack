@@ -57,6 +57,35 @@ public class Activity {
     @Column(name = "average_pace", columnDefinition = "INTERVAL")
     private Duration averagePace;
 
+    @JdbcTypeCode(SqlTypes.INTERVAL_SECOND)
+    @Column(name = "timer_duration", columnDefinition = "INTERVAL")
+    private Duration timerDuration;
+
+    private Long totalStrides;
+    private Float enhancedAverageSpeed;
+    private Float enhancedMaximumSpeed;
+    private Float averageGradeAdjustedSpeed;
+    private Integer averagePower;
+    private Integer maximumPower;
+    private Integer normalizedPower;
+    private Integer totalAscent;
+    private Integer totalDescent;
+    private Float averageVerticalOscillation;
+    private Float averageStanceTime;
+    private Float averageVerticalRatio;
+    private Float averageStepLength;
+    private Integer averageHeartRate;
+    private Integer maximumHeartRate;
+    private Integer averageRunningCadence;
+    private Integer maximumRunningCadence;
+    private Integer averageTemperature;
+    private Integer minimumTemperature;
+    private Integer maximumTemperature;
+    private Float totalTrainingEffect;
+    private Float totalAnaerobicTrainingEffect;
+    private Integer totalCalories;
+    private Integer metabolicCalories;
+
     @OneToMany(mappedBy = "activity", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ActivityRecord> records = new ArrayList<>();
 
@@ -117,6 +146,156 @@ public class Activity {
     }
     public void setAveragePace(Duration averagePace) {
         this.averagePace = averagePace;
+    }
+    public Duration getTimerDuration() {
+        return timerDuration;
+    }
+    public void setTimerDuration(Duration timerDuration) {
+        this.timerDuration = timerDuration;
+    }
+    public Long getTotalStrides() {
+        return totalStrides;
+    }
+    public void setTotalStrides(Long totalStrides) {
+        this.totalStrides = totalStrides;
+    }
+    public Float getEnhancedAverageSpeed() {
+        return enhancedAverageSpeed;
+    }
+    public void setEnhancedAverageSpeed(Float enhancedAverageSpeed) {
+        this.enhancedAverageSpeed = enhancedAverageSpeed;
+    }
+    public Float getEnhancedMaximumSpeed() {
+        return enhancedMaximumSpeed;
+    }
+    public void setEnhancedMaximumSpeed(Float enhancedMaximumSpeed) {
+        this.enhancedMaximumSpeed = enhancedMaximumSpeed;
+    }
+    public Float getAverageGradeAdjustedSpeed() {
+        return averageGradeAdjustedSpeed;
+    }
+    public void setAverageGradeAdjustedSpeed(Float averageGradeAdjustedSpeed) {
+        this.averageGradeAdjustedSpeed = averageGradeAdjustedSpeed;
+    }
+    public Integer getAveragePower() {
+        return averagePower;
+    }
+    public void setAveragePower(Integer averagePower) {
+        this.averagePower = averagePower;
+    }
+    public Integer getMaximumPower() {
+        return maximumPower;
+    }
+    public void setMaximumPower(Integer maximumPower) {
+        this.maximumPower = maximumPower;
+    }
+    public Integer getNormalizedPower() {
+        return normalizedPower;
+    }
+    public void setNormalizedPower(Integer normalizedPower) {
+        this.normalizedPower = normalizedPower;
+    }
+    public Integer getTotalAscent() {
+        return totalAscent;
+    }
+    public void setTotalAscent(Integer totalAscent) {
+        this.totalAscent = totalAscent;
+    }
+    public Integer getTotalDescent() {
+        return totalDescent;
+    }
+    public void setTotalDescent(Integer totalDescent) {
+        this.totalDescent = totalDescent;
+    }
+    public Float getAverageVerticalOscillation() {
+        return averageVerticalOscillation;
+    }
+    public void setAverageVerticalOscillation(Float averageVerticalOscillation) {
+        this.averageVerticalOscillation = averageVerticalOscillation;
+    }
+    public Float getAverageStanceTime() {
+        return averageStanceTime;
+    }
+    public void setAverageStanceTime(Float averageStanceTime) {
+        this.averageStanceTime = averageStanceTime;
+    }
+    public Float getAverageVerticalRatio() {
+        return averageVerticalRatio;
+    }
+    public void setAverageVerticalRatio(Float averageVerticalRatio) {
+        this.averageVerticalRatio = averageVerticalRatio;
+    }
+    public Float getAverageStepLength() {
+        return averageStepLength;
+    }
+    public void setAverageStepLength(Float averageStepLength) {
+        this.averageStepLength = averageStepLength;
+    }
+    public Integer getAverageHeartRate() {
+        return averageHeartRate;
+    }
+    public void setAverageHeartRate(Integer averageHeartRate) {
+        this.averageHeartRate = averageHeartRate;
+    }
+    public Integer getMaximumHeartRate() {
+        return maximumHeartRate;
+    }
+    public void setMaximumHeartRate(Integer maximumHeartRate) {
+        this.maximumHeartRate = maximumHeartRate;
+    }
+    public Integer getAverageRunningCadence() {
+        return averageRunningCadence;
+    }
+    public void setAverageRunningCadence(Integer averageRunningCadence) {
+        this.averageRunningCadence = averageRunningCadence;
+    }
+    public Integer getMaximumRunningCadence() {
+        return maximumRunningCadence;
+    }
+    public void setMaximumRunningCadence(Integer maximumRunningCadence) {
+        this.maximumRunningCadence = maximumRunningCadence;
+    }
+    public Integer getAverageTemperature() {
+        return averageTemperature;
+    }
+    public void setAverageTemperature(Integer averageTemperature) {
+        this.averageTemperature = averageTemperature;
+    }
+    public Integer getMinimumTemperature() {
+        return minimumTemperature;
+    }
+    public void setMinimumTemperature(Integer minimumTemperature) {
+        this.minimumTemperature = minimumTemperature;
+    }
+    public Integer getMaximumTemperature() {
+        return maximumTemperature;
+    }
+    public void setMaximumTemperature(Integer maximumTemperature) {
+        this.maximumTemperature = maximumTemperature;
+    }
+    public Float getTotalTrainingEffect() {
+        return totalTrainingEffect;
+    }
+    public void setTotalTrainingEffect(Float totalTrainingEffect) {
+        this.totalTrainingEffect = totalTrainingEffect;
+    }
+    public Float getTotalAnaerobicTrainingEffect() {
+        return totalAnaerobicTrainingEffect;
+    }
+    public void setTotalAnaerobicTrainingEffect(Float totalAnaerobicTrainingEffect) {
+        this.totalAnaerobicTrainingEffect = totalAnaerobicTrainingEffect;
+    }
+    public Integer getTotalCalories() {
+        return totalCalories;
+    }
+    public void setTotalCalories(Integer totalCalories) {
+        this.totalCalories = totalCalories;
+    }
+    public Integer getMetabolicCalories() {
+        return metabolicCalories;
+    }
+    public void setMetabolicCalories(Integer metabolicCalories) {
+        this.metabolicCalories = metabolicCalories;
     }
     public List<ActivityRecord> getRecords() {
         return records;

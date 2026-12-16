@@ -23,6 +23,31 @@ class FitActivityParserTests {
         session.setSport(Sport.RUNNING);
         session.setTotalDistance(10_000F);
         session.setTotalElapsedTime(3_000F);
+        session.setTotalTimerTime(2_950F);
+        session.setTotalStrides(9_800L);
+        session.setEnhancedAvgSpeed(3.4F);
+        session.setEnhancedMaxSpeed(5.2F);
+        session.setAvgGradeAdjustedSpeed(3.3F);
+        session.setAvgPower(250);
+        session.setMaxPower(410);
+        session.setNormalizedPower(265);
+        session.setTotalAscent(120);
+        session.setTotalDescent(115);
+        session.setAvgVerticalOscillation(8.2F);
+        session.setAvgStanceTime(245F);
+        session.setAvgVerticalRatio(8.5F);
+        session.setAvgStepLength(1.1F);
+        session.setAvgHeartRate((short) 150);
+        session.setMaxHeartRate((short) 175);
+        session.setAvgRunningCadence((short) 86);
+        session.setMaxRunningCadence((short) 190);
+        session.setAvgTemperature((byte) 18);
+        session.setMinTemperature((byte) 14);
+        session.setMaxTemperature((byte) 21);
+        session.setTotalTrainingEffect(3.2F);
+        session.setTotalAnaerobicTrainingEffect(1.4F);
+        session.setTotalCalories(720);
+        session.setMetabolicCalories(680);
 
         Activity result = new FitActivityParser().fromSession(session);
 
@@ -31,6 +56,31 @@ class FitActivityParserTests {
         assertThat(result.getDistance()).isEqualTo(10F);
         assertThat(result.getDuration()).isEqualTo(Duration.ofMinutes(50));
         assertThat(result.getAveragePace()).isEqualTo(Duration.ofMinutes(5));
+        assertThat(result.getTimerDuration()).isEqualTo(Duration.ofSeconds(2_950));
+        assertThat(result.getTotalStrides()).isEqualTo(9_800L);
+        assertThat(result.getEnhancedAverageSpeed()).isEqualTo(3.4F);
+        assertThat(result.getEnhancedMaximumSpeed()).isEqualTo(5.2F);
+        assertThat(result.getAverageGradeAdjustedSpeed()).isEqualTo(3.3F);
+        assertThat(result.getAveragePower()).isEqualTo(250);
+        assertThat(result.getMaximumPower()).isEqualTo(410);
+        assertThat(result.getNormalizedPower()).isEqualTo(265);
+        assertThat(result.getTotalAscent()).isEqualTo(120);
+        assertThat(result.getTotalDescent()).isEqualTo(115);
+        assertThat(result.getAverageVerticalOscillation()).isEqualTo(8.2F);
+        assertThat(result.getAverageStanceTime()).isEqualTo(245F);
+        assertThat(result.getAverageVerticalRatio()).isEqualTo(8.5F);
+        assertThat(result.getAverageStepLength()).isEqualTo(1.1F);
+        assertThat(result.getAverageHeartRate()).isEqualTo(150);
+        assertThat(result.getMaximumHeartRate()).isEqualTo(175);
+        assertThat(result.getAverageRunningCadence()).isEqualTo(86);
+        assertThat(result.getMaximumRunningCadence()).isEqualTo(190);
+        assertThat(result.getAverageTemperature()).isEqualTo(18);
+        assertThat(result.getMinimumTemperature()).isEqualTo(14);
+        assertThat(result.getMaximumTemperature()).isEqualTo(21);
+        assertThat(result.getTotalTrainingEffect()).isEqualTo(3.2F);
+        assertThat(result.getTotalAnaerobicTrainingEffect()).isEqualTo(1.4F);
+        assertThat(result.getTotalCalories()).isEqualTo(720);
+        assertThat(result.getMetabolicCalories()).isEqualTo(680);
     }
 
     @Test

@@ -42,7 +42,32 @@ class ActivityMapperTests {
                 Instant.parse("2026-11-17T07:30:00Z"),
                 10.24F,
                 Duration.ofMinutes(50).plusSeconds(21),
-                Duration.ofMinutes(4).plusSeconds(55));
+                Duration.ofMinutes(4).plusSeconds(55),
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null);
 
         Activity result = activityMapper.toActivity(activityDTO);
 
