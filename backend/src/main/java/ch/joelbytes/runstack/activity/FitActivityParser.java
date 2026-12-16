@@ -97,16 +97,18 @@ public class FitActivityParser {
         }
         record.setLatitude(toDegrees(message.getPositionLat()));
         record.setLongitude(toDegrees(message.getPositionLong()));
-        record.setAltitude(firstNonNull(message.getEnhancedAltitude(), message.getAltitude()));
+        record.setAltitude(message.getEnhancedAltitude());
         record.setHeartRate(toInteger(message.getHeartRate()));
-        record.setSpeed(message.getSpeed());
+        record.setSpeed(message.getEnhancedSpeed());
         record.setDistance(message.getDistance());
         record.setCadence(toInteger(message.getCadence()));
         record.setPower(message.getPower());
         record.setTemperature(toInteger(message.getTemperature()));
         record.setVerticalOscillation(message.getVerticalOscillation());
         record.setGroundContactTimeMs(message.getStanceTime());
-        record.setRespirationRate(toInteger(message.getRespirationRate()));
+        record.setVerticalRatio(message.getVerticalRatio());
+        record.setStepLength(message.getStepLength());
+
         return record;
     }
 
@@ -149,10 +151,6 @@ public class FitActivityParser {
 
     private Integer toInteger(Number value) {
         return value == null ? null : value.intValue();
-    }
-
-    private <T> T firstNonNull(T preferred, T fallback) {
-        return preferred != null ? preferred : fallback;
     }
 
     private Duration durationFromSeconds(Float seconds) {

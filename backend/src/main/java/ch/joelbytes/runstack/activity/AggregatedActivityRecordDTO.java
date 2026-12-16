@@ -16,6 +16,7 @@ public record AggregatedActivityRecordDTO(
         AggregatedValueDTO temperature,
         AggregatedValueDTO verticalOscillation,
         AggregatedValueDTO groundContactTimeMs,
-        AggregatedValueDTO respirationRate
+        AggregatedValueDTO verticalRatio,
+        AggregatedValueDTO stepLength
 ) {
 }

@@ -89,16 +89,17 @@ class FitActivityParserTests {
         message.setTimestamp(DateTime.from(Instant.parse("2026-11-17T07:30:01Z")));
         message.setPositionLat(536_870_912);
         message.setPositionLong(1_073_741_824);
-        message.setAltitude(512.5F);
+        message.setEnhancedAltitude(512.5F);
         message.setHeartRate((short) 154);
-        message.setSpeed(3.5F);
+        message.setEnhancedSpeed(3.5F);
         message.setDistance(125.4F);
         message.setCadence((short) 86);
         message.setPower(275);
         message.setTemperature((byte) 18);
         message.setVerticalOscillation(82F);
         message.setStanceTime(242.5F);
-        message.setRespirationRate((short) 34);
+        message.setVerticalRatio(8.5F);
+        message.setStepLength(1.1F);
 
         ActivityRecord result = new FitActivityParser().fromRecord(message);
 
@@ -114,11 +115,12 @@ class FitActivityParserTests {
         assertThat(result.getTemperature()).isEqualTo(18);
         assertThat(result.getVerticalOscillation()).isEqualTo(82F);
         assertThat(result.getGroundContactTimeMs()).isEqualTo(242.5F);
-        assertThat(result.getRespirationRate()).isEqualTo(34);
+        assertThat(result.getVerticalRatio()).isEqualTo(8.5F);
+        assertThat(result.getStepLength()).isEqualTo(1.1F);
     }
 
     @Test
-    void prefersEnhancedAltitude() {
+    void mapsOnlyEnhancedAltitude() {
         RecordMesg message = new RecordMesg();
         message.setAltitude(500F);
         message.setEnhancedAltitude(512.5F);
@@ -129,13 +131,13 @@ class FitActivityParserTests {
     }
 
     @Test
-    void fallsBackToLegacyAltitude() {
+    void doesNotMapLegacyAltitude() {
         RecordMesg message = new RecordMesg();
         message.setAltitude(500F);
 
         ActivityRecord result = new FitActivityParser().fromRecord(message);
 
-        assertThat(result.getAltitude()).isEqualTo(500F);
+        assertThat(result.getAltitude()).isNull();
     }
 
     @Test

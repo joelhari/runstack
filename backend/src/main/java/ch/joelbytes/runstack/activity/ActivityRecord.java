@@ -59,8 +59,11 @@ public class ActivityRecord {
     @Column(name = "ground_contact_time_ms")
     private Float groundContactTimeMs;
 
-    @Column(name = "respiration_rate")
-    private Integer respirationRate;
+    @Column(name = "vertical_ratio")
+    private Float verticalRatio;
+
+    @Column(name = "step_length")
+    private Float stepLength;
 
     public Long getId() {
         return id;
@@ -155,10 +158,16 @@ public class ActivityRecord {
     public void setGroundContactTimeMs(Float groundContactTimeMs) {
         this.groundContactTimeMs = groundContactTimeMs;
     }
-    public Integer getRespirationRate() {
-        return respirationRate;
+    public Float getVerticalRatio() {
+        return verticalRatio;
     }
-    public void setRespirationRate(Integer respirationRate) {
-        this.respirationRate = respirationRate;
+    public void setVerticalRatio(Float verticalRatio) {
+        this.verticalRatio = verticalRatio;
+    }
+    public Float getStepLength() {
+        return stepLength;
+    }
+    public void setStepLength(Float stepLength) {
+        this.stepLength = stepLength;
     }
 }
