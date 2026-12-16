@@ -21,12 +21,14 @@ describe('ActivityRecordChart', () => {
           {
             x: 1_000,
             heartRate: { average: 140, minimum: 130, maximum: 150, count: 10 },
+            speed: { average: 3.3333333, minimum: 3.2, maximum: 3.5, count: 10 },
             paceT: { average: 300_000, minimum: 290_000, maximum: 310_000, count: 10 },
             power: { average: 250, minimum: 240, maximum: 260, count: 10 },
           },
           {
             x: 2_000,
             heartRate: { average: null, minimum: null, maximum: null, count: 0 },
+            speed: { average: 3.125, minimum: 3, maximum: 3.25, count: 10 },
             paceT: { average: 320_000, minimum: 310_000, maximum: 330_000, count: 10 },
             power: { average: 270, minimum: 260, maximum: 280, count: 10 },
           },
@@ -142,5 +144,22 @@ describe('ActivityRecordChart', () => {
       .componentInstance as LineChart;
     expect(chart.minY()).toBe(336_000);
     expect(chart.maxY()).toBe(285_000);
+  });
+
+  it('formats speed as pace', () => {
+    const options = fixture.nativeElement.querySelectorAll(
+      '.dropdown-menu:not(.secondary-y-dropdown-menu) .dropdown-item',
+    ) as NodeListOf<HTMLButtonElement>;
+    const speedOption = Array.from(options).find(
+      (button) => button.textContent?.trim() === 'Speed (pace)',
+    );
+
+    speedOption?.click();
+    fixture.detectChanges();
+
+    const chart = fixture.debugElement.query(By.directive(LineChart))
+      .componentInstance as LineChart;
+    expect(chart.yAxisPipe()?.transform(3.3333333)).toBe('05:00 min/km');
+    expect(chart.yAxisPipeArgs()).toEqual([]);
   });
 });
