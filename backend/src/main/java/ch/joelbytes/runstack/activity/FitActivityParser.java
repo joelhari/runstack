@@ -118,23 +118,34 @@ public class FitActivityParser {
         if (message.getStartTime() != null) {
             lap.setStartedAt(message.getStartTime().getInstant());
         }
-        if (message.getTimestamp() != null) {
-            lap.setEndedAt(message.getTimestamp().getInstant());
-        }
         lap.setElapsedDuration(durationFromSeconds(message.getTotalElapsedTime()));
         lap.setTimerDuration(durationFromSeconds(message.getTotalTimerTime()));
         lap.setDistance(message.getTotalDistance());
-        lap.setAverageSpeed(message.getAvgSpeed());
-        lap.setMaximumSpeed(message.getMaxSpeed());
+        lap.setTotalStrides(message.getTotalStrides());
+        lap.setEnhancedAverageSpeed(message.getEnhancedAvgSpeed());
+        lap.setEnhancedMaximumSpeed(message.getEnhancedMaxSpeed());
+        lap.setAverageGradeAdjustedSpeed(message.getAvgGradeAdjustedSpeed());
         lap.setAverageHeartRate(toInteger(message.getAvgHeartRate()));
         lap.setMaximumHeartRate(toInteger(message.getMaxHeartRate()));
         lap.setAverageCadence(toInteger(message.getAvgCadence()));
         lap.setMaximumCadence(toInteger(message.getMaxCadence()));
         lap.setAveragePower(message.getAvgPower());
         lap.setMaximumPower(message.getMaxPower());
-        lap.setCalories(message.getTotalCalories());
-        lap.setAscent(message.getTotalAscent());
-        lap.setDescent(message.getTotalDescent());
+        lap.setNormalizedPower(message.getNormalizedPower());
+        lap.setTotalAscent(message.getTotalAscent());
+        lap.setTotalDescent(message.getTotalDescent());
+        lap.setAverageVerticalOscillation(message.getAvgVerticalOscillation());
+        lap.setAverageStanceTime(message.getAvgStanceTime());
+        lap.setAverageVerticalRatio(message.getAvgVerticalRatio());
+        lap.setAverageStepLength(message.getAvgStepLength());
+        lap.setAverageTemperature(toInteger(message.getAvgTemperature()));
+        lap.setMinimumTemperature(toInteger(message.getMinTemperature()));
+        lap.setMaximumTemperature(toInteger(message.getMaxTemperature()));
+        lap.setTotalCalories(message.getTotalCalories());
+        lap.setMetabolicCalories(message.getMetabolicCalories());
+        lap.setEnhancedAverageAltitude(message.getEnhancedAvgAltitude());
+        lap.setEnhancedMinimumAltitude(message.getEnhancedMinAltitude());
+        lap.setEnhancedMaximumAltitude(message.getEnhancedMaxAltitude());
 
         if (message.getTotalTimerTime() != null
                 && message.getTotalDistance() != null
