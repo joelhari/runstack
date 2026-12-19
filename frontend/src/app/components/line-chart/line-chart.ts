@@ -1,4 +1,12 @@
-import { Component, computed, input, numberAttribute, PipeTransform, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  input,
+  numberAttribute,
+  output,
+  PipeTransform,
+  signal,
+} from '@angular/core';
 
 const NUM_VERTICAL_GRID_LINES: number = 5;
 const NUM_HORIZONTAL_GRID_LINES: number = 5;
@@ -9,6 +17,7 @@ interface GridLine {
 }
 
 interface ChartPoint {
+  index: number;
   x: number;
   xLabel: string;
   xPosition: number;
@@ -60,6 +69,7 @@ export class LineChart {
   readonly yAxisPipeArgs = input<readonly unknown[]>([]);
   readonly yAxisPipeArgs2 = input<readonly unknown[] | null>(null);
   readonly backgroundYField = input('altitude');
+  readonly crosshairRecordIndex = output<number | null>();
 
   protected readonly crosshair = signal<CrosshairPosition | null>(null);
 
@@ -111,10 +121,11 @@ export class LineChart {
     const xRange = maxX - minX;
     const yRange = maxY - minY;
 
-    return this.records().map((record) => {
+    return this.records().map((record, index) => {
       const xValue = this.clamp(this.numericValue(record, this.xField()), minX, maxX);
       const yValue = this.clampBetween(this.numericValue(record, this.yField()), minY, maxY);
       return {
+        index,
         x: xValue,
         xLabel: this.recordLabel(record),
         xPosition: ((xValue - minX) / xRange) * 100,
@@ -158,10 +169,11 @@ export class LineChart {
     const xRange = maxX - minX;
     const yRange = maxY - minY;
 
-    return this.records().map((record) => {
+    return this.records().map((record, index) => {
       const xValue = this.clamp(this.numericValue(record, this.xField()), minX, maxX);
       const yValue = this.clampBetween(this.numericValue(record, field), minY, maxY);
       return {
+        index,
         x: xValue,
         xLabel: this.recordLabel(record),
         xPosition: ((xValue - minX) / xRange) * 100,
@@ -183,10 +195,7 @@ export class LineChart {
     const maxX = this.validMaximum(minX, this.maxX());
     const backgroundValues = points.map((point) => point.y);
     const minBackground = Math.min(...backgroundValues) * 0.95;
-    const maxBackground = this.validMaximum(
-      minBackground,
-      Math.max(0, ...backgroundValues) * 1.05,
-    );
+    const maxBackground = this.validMaximum(minBackground, Math.max(0, ...backgroundValues) * 1.05);
     const line = points.map((point) => {
       const x = ((this.clamp(point.x, minX, maxX) - minX) / (maxX - minX)) * 100;
       const y = 100 - ((point.y - minBackground) / (maxBackground - minBackground)) * 50;
@@ -201,6 +210,7 @@ export class LineChart {
     const bounds = target.getBoundingClientRect();
     if (bounds.width <= 0) {
       this.crosshair.set(null);
+      this.crosshairRecordIndex.emit(null);
       return;
     }
 
@@ -231,6 +241,7 @@ export class LineChart {
                   }),
             },
       );
+      this.crosshairRecordIndex.emit(point?.index ?? null);
       return;
     }
     const yValue = this.interpolatedYValue(xValue);
@@ -255,10 +266,12 @@ export class LineChart {
                 }),
           },
     );
+    this.crosshairRecordIndex.emit(null);
   }
 
   protected hideCrosshair(): void {
     this.crosshair.set(null);
+    this.crosshairRecordIndex.emit(null);
   }
 
   private nearestPoint(xPosition: number, points: readonly ChartPoint[]): ChartPoint | null {

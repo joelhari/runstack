@@ -270,6 +270,8 @@ describe('LineChart', () => {
   });
 
   it('should use discrete labels and snap the crosshair to the nearest x value', () => {
+    const crosshairIndices: Array<number | null> = [];
+    component.crosshairRecordIndex.subscribe((index) => crosshairIndices.push(index));
     fixture.componentRef.setInput('records', [
       { index: 0, label: '01/2026', distance: 10 },
       { index: 1, label: '02/2026', distance: 20 },
@@ -314,6 +316,10 @@ describe('LineChart', () => {
       '.line-chart-bottom .line-chart-crosshair-label-x',
     );
     expect(crosshairLabels[crosshairLabels.length - 1].textContent.trim()).toBe('02/2026');
+    expect(crosshairIndices).toEqual([1]);
+
+    plot.dispatchEvent(new MouseEvent('mouseleave', { bubbles: true }));
+    expect(crosshairIndices).toEqual([1, null]);
   });
 
   it('should not expose bar-only inputs and outputs', () => {
