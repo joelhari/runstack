@@ -43,9 +43,9 @@ class ActivityServiceTests {
         Instant to = Instant.parse("2026-11-23T00:00:00Z");
         when(repository.summarizeByInterval(from, to, "week", "1 week"))
                 .thenReturn(List.of(
-                        summary(from, "2026-11-09T00:00:00Z", 15, 4_500, 2),
+                        summary(from, "2026-11-09T00:00:00Z", 15_000, 4_500, 2),
                         summary("2026-11-09T00:00:00Z", "2026-11-16T00:00:00Z", 0, 0, 0),
-                        summary("2026-11-16T00:00:00Z", to, 7.5, 2_400, 1)));
+                        summary("2026-11-16T00:00:00Z", to, 7_500, 2_400, 1)));
         ActivityService service = new ActivityService(repository, mock(FitActivityParser.class));
 
         List<ActivitySummaryDTO> result = service.getActivitySummaries(from, to, "week");
@@ -53,13 +53,13 @@ class ActivityServiceTests {
         assertThat(result).hasSize(3);
         assertThat(result.get(0).from()).isEqualTo(from);
         assertThat(result.get(0).to()).isEqualTo(Instant.parse("2026-11-09T00:00:00Z"));
-        assertThat(result.get(0).distance()).isEqualTo(15);
+        assertThat(result.get(0).distance()).isEqualTo(15_000);
         assertThat(result.get(0).duration()).isEqualTo(Duration.ofMinutes(75));
         assertThat(result.get(0).activityCount()).isEqualTo(2);
         assertThat(result.get(1).distance()).isZero();
         assertThat(result.get(1).duration()).isEqualTo(Duration.ZERO);
         assertThat(result.get(1).activityCount()).isZero();
-        assertThat(result.get(2).distance()).isEqualTo(7.5);
+        assertThat(result.get(2).distance()).isEqualTo(7_500);
     }
 
     @Test
@@ -70,7 +70,7 @@ class ActivityServiceTests {
         when(repository.summarizeByInterval(from, to, "month", "1 month"))
                 .thenReturn(List.of(
                         summary(from, "2026-11-01T00:00:00Z", 0, 0, 0),
-                        summary("2026-11-01T00:00:00Z", to, 8, 2_400, 1)));
+                        summary("2026-11-01T00:00:00Z", to, 8_000, 2_400, 1)));
         ActivityService service = new ActivityService(repository, mock(FitActivityParser.class));
 
         List<ActivitySummaryDTO> result = service.getActivitySummaries(from, to, "month");

@@ -53,7 +53,7 @@ class FitActivityParserTests {
 
         assertThat(result.getName()).isEqualTo("Garmin running");
         assertThat(result.getDate()).isEqualTo(Instant.parse("2026-11-17T07:30:00Z"));
-        assertThat(result.getDistance()).isEqualTo(10F);
+        assertThat(result.getDistance()).isEqualTo(10_000F);
         assertThat(result.getDuration()).isEqualTo(Duration.ofMinutes(50));
         assertThat(result.getAveragePace()).isEqualTo(Duration.ofMinutes(5));
         assertThat(result.getTimerDuration()).isEqualTo(Duration.ofSeconds(2_950));

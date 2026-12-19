@@ -56,7 +56,7 @@ public class FitActivityParser {
         Activity activity = new Activity();
         activity.setName(defaultName(session));
         activity.setDate(session.getStartTime().getInstant());
-        activity.setDistance(distanceInMetres / 1_000F);
+        activity.setDistance(distanceInMetres);
         activity.setDuration(durationFromSeconds(elapsedSeconds));
         activity.setTimerDuration(durationFromSeconds(session.getTotalTimerTime()));
         activity.setTotalStrides(session.getTotalStrides());
