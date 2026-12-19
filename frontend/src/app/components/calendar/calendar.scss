@@ -1,3 +1,12 @@
+:host {
+  display: inline-block;
+  min-height: 0;
+}
+
+.calendar-header,
+.calendar-week {
+  min-width: 50rem;
+}
 
 .calendar-week {
   min-height: 7rem;

@@ -198,13 +198,13 @@ describe('BarChart', () => {
 });
 
 function xLabels(host: HTMLElement): HTMLElement[] {
-  return Array.from(host.querySelectorAll<HTMLElement>('.bar-chart-bottom .bar-chart-label'));
+  return Array.from(
+    host.querySelectorAll<HTMLElement>('.bar-chart-bottom > .position-relative > span'),
+  );
 }
 
 function yLabels(host: HTMLElement): HTMLElement[] {
-  return Array.from(
-    host.querySelectorAll<HTMLElement>('.bar-chart-left.position-relative .bar-chart-label'),
-  );
+  return Array.from(host.querySelectorAll<HTMLElement>('.bar-chart-left.position-relative > span'));
 }
 
 function horizontalGridLines(host: HTMLElement): HTMLElement[] {

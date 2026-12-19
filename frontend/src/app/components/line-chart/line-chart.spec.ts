@@ -144,7 +144,7 @@ describe('LineChart', () => {
     expect(lines[1].querySelector('polyline').getAttribute('points')).toBe('0,100 100,0');
 
     const rightLabels = Array.from(
-      fixture.nativeElement.querySelectorAll('.line-chart-right .line-chart-label'),
+      fixture.nativeElement.querySelectorAll('.line-chart-right.position-relative > span'),
       (label) => (label as HTMLElement).textContent?.trim(),
     );
     expect(rightLabels).toEqual(['m:500']);
@@ -168,7 +168,7 @@ describe('LineChart', () => {
     expect(secondCrosshair.classList.contains('invisible')).toBe(false);
     expect(secondCrosshair.style.top).toBe('50%');
     const updatedRightLabels = fixture.nativeElement.querySelectorAll(
-      '.line-chart-right .line-chart-label',
+      '.line-chart-right.position-relative > span',
     );
     expect(updatedRightLabels[updatedRightLabels.length - 1].textContent.trim()).toBe('m:500');
     expect(
@@ -181,7 +181,7 @@ describe('LineChart', () => {
 
     expect(fixture.nativeElement.querySelectorAll('svg')).toHaveLength(1);
     expect(
-      fixture.nativeElement.querySelectorAll('.line-chart-right .line-chart-label'),
+      fixture.nativeElement.querySelectorAll('.line-chart-right.position-relative > span'),
     ).toHaveLength(0);
   });
 
@@ -208,7 +208,7 @@ describe('LineChart', () => {
     fixture.detectChanges();
 
     const labels = Array.from(
-      fixture.nativeElement.querySelectorAll('.line-chart-bottom .line-chart-label'),
+      fixture.nativeElement.querySelectorAll('.line-chart-bottom > .position-relative > span'),
       (label) => (label as HTMLElement).textContent?.trim(),
     );
     expect(labels).toEqual(['x:10', 'x:20']);
@@ -252,9 +252,11 @@ describe('LineChart', () => {
     expect(horizontal.style.top).toBe('75%');
     expect(vertical.style.left).toBe('25%');
     expect(horizontal.classList.contains('border-success-subtle')).toBe(true);
-    const leftLabels = fixture.nativeElement.querySelectorAll('.line-chart-left .line-chart-label');
+    const leftLabels = fixture.nativeElement.querySelectorAll(
+      '.line-chart-left.position-relative > span',
+    );
     const bottomLabels = fixture.nativeElement.querySelectorAll(
-      '.line-chart-bottom .line-chart-label',
+      '.line-chart-bottom > .position-relative > span',
     );
     expect(leftLabels[leftLabels.length - 1].textContent.trim()).toBe('12.5');
     expect(leftLabels[leftLabels.length - 1].classList.contains('text-success')).toBe(true);
@@ -283,7 +285,7 @@ describe('LineChart', () => {
     fixture.detectChanges();
 
     const labels = Array.from(
-      fixture.nativeElement.querySelectorAll('.line-chart-bottom .line-chart-label'),
+      fixture.nativeElement.querySelectorAll('.line-chart-bottom > .position-relative > span'),
       (label) => (label as HTMLElement).textContent?.trim(),
     );
     expect(labels).toEqual(['01/2026', '02/2026', '03/2026']);

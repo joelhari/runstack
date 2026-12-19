@@ -1,9 +1,10 @@
 <div class="d-flex flex-column w-100 h-100" role="group" aria-label="Line chart">
   <div class="d-flex flex-row flex-grow-1 flex-shrink-1">
-    <div class="line-chart-left position-relative flex-grow-0 flex-shrink-0">
+    <div class="line-chart-left position-relative flex-grow-0 flex-shrink-0 pe-none">
       @for (line of horizontalGridLines(); track line.position) {
         <span
-          class="line-chart-label position-absolute translate-middle-y text-secondary text-end start-0 end-0 pe-2"
+          class="position-absolute translate-middle-y text-secondary
+              text-end text-nowrap fs-7 lh-1 start-0 end-0 ps-0 pe-2"
           [style.top.%]="line.position"
         >
           {{ line.label }}
@@ -11,7 +12,8 @@
       }
       @if (crosshair(); as crosshair) {
         <span
-          class="line-chart-label line-chart-crosshair-label-y position-absolute translate-middle-y text-end start-0 end-0 pe-2 z-3 pe-none"
+          class="line-chart-crosshair-label-y position-absolute translate-middle-y
+              text-end text-nowrap fs-7 lh-1 start-0 end-0 ps-0 pe-2 z-3"
           [class]="'text-' + color()"
           [style.top.%]="crosshair.y"
         >
@@ -116,11 +118,12 @@
         }
       }
     </div>
-    <div class="line-chart-right position-relative flex-grow-0 flex-shrink-0">
+    <div class="line-chart-right position-relative flex-grow-0 flex-shrink-0 pe-none">
       @if (yField2()) {
         @for (line of horizontalGridLines2(); track line.position) {
           <span
-            class="line-chart-label position-absolute translate-middle-y text-secondary text-end start-0 end-0 ps-2"
+            class="position-absolute translate-middle-y text-secondary
+                text-end text-nowrap fs-7 lh-1 start-0 end-0 ps-2 pe-0"
             [style.top.%]="line.position"
           >
             {{ line.label }}
@@ -128,7 +131,8 @@
         }
         @if (crosshair()?.y2 !== undefined) {
           <span
-            class="line-chart-label line-chart-crosshair-label-y position-absolute translate-middle-y text-end start-0 end-0 ps-2 z-3 pe-none"
+            class="line-chart-crosshair-label-y position-absolute translate-middle-y
+                text-end text-nowrap fs-7 lh-1 start-0 end-0 ps-2 pe-0 z-3"
             [class]="'text-' + color2()"
             [style.top.%]="crosshair()?.y2"
           >
@@ -143,7 +147,8 @@
     <div class="position-relative flex-grow-1 flex-shrink-1">
       @for (line of verticalGridLines(); track line.position) {
         <span
-          class="line-chart-label position-absolute translate-middle-x text-secondary"
+          class="position-absolute translate-middle-x text-secondary
+              text-center text-nowrap fs-7 lh-1"
           [style.left.%]="line.position"
         >
           {{ line.label }}
@@ -151,7 +156,8 @@
       }
       @if (crosshair(); as crosshair) {
         <span
-          class="line-chart-label line-chart-crosshair-label-x position-absolute translate-middle-x text-secondary z-3 pe-none"
+          class="line-chart-crosshair-label-x position-absolute translate-middle-x text-secondary
+              text-center text-nowrap fs-7 lh-1 z-3 pe-none"
           [style.left.%]="crosshair.x"
         >
           {{ crosshair.xLabel }}

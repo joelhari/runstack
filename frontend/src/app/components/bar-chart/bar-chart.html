@@ -3,23 +3,24 @@
     <div class="bar-chart-left position-relative flex-grow-0 flex-shrink-0">
       @for (line of horizontalGridLines(); track line.position) {
         <span
-          class="bar-chart-label position-absolute translate-middle-y text-end start-0 end-0 pe-2"
+          class="position-absolute translate-middle-y text-secondary
+              text-end text-nowrap fs-7 lh-1 start-0 end-0 pe-2"
           [style.top.%]="line.position"
         >
           {{ line.label }}
         </span>
       }
     </div>
-    <div class="position-relative flex-grow-1 flex-shrink-1 border border-black">
+    <div class="position-relative flex-grow-1 flex-shrink-1 border border-dark-subtle">
       @for (line of horizontalGridLines(); track line.position) {
         <div
-          class="grid-line-h position-absolute end-0 border-bottom z-n1"
+          class="grid-line-h position-absolute end-0 border-bottom z-n2"
           [style.top.%]="line.position"
         ></div>
       }
       @for (line of verticalGridLines(); track line.position) {
         <div
-          class="grid-line-v position-absolute top-0 border-end z-n1"
+          class="grid-line-v position-absolute top-0 border-end z-n2"
           [style.left.%]="line.position"
         ></div>
       }
@@ -44,7 +45,8 @@
     <div class="position-relative flex-grow-1 flex-shrink-1">
       @for (line of verticalGridLines(); track line.position) {
         <span
-          class="bar-chart-label position-absolute translate-middle-x"
+          class="position-absolute translate-middle-x text-secondary
+              text-center text-nowrap fs-7 lh-1"
           [style.left.%]="line.position"
         >
           {{ line.label }}

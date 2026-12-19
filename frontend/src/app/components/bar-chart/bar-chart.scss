@@ -1,3 +1,8 @@
+:host {
+  display: inline-block;
+  min-height: 0;
+}
+
 .grid-line-h {
   left: -0.4rem;
 }
@@ -12,13 +17,6 @@
 
 .bar-chart-bottom {
   flex-basis: 1rem;
-}
-
-.bar-chart-label {
-  color: var(--bs-secondary-color, #6c757d);
-  font-size: 0.8125rem;
-  line-height: 1;
-  white-space: nowrap;
 }
 
 .bar-chart-bar {
