@@ -36,7 +36,7 @@ describe('Charts', () => {
       id: 42,
       name: 'Morning run',
       date: '2026-11-21',
-      distance: 10,
+      distance: 10_000,
       duration: 3_600_000,
       averagePace: 360_000,
     });

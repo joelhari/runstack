@@ -20,8 +20,8 @@
               <span
                 class="distance-circle fs-7 fw-semibold lh-1 text-center rounded-circle bg-primary text-white"
                 [style.--distance-size]="distanceSize(day.distance)"
-                [attr.aria-label]="distanceLabel(day.distance) + ' kilometers'">
-                {{ distanceLabel(day.distance) }} km
+                [attr.aria-label]="day.distance | kilometers: 1">
+                {{ day.distance | kilometers: 1 }}
               </span>
             } @else {
               @if (!isFuture(day.date)) {

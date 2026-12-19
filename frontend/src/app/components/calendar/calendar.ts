@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { InfiniteScroll } from '../infinite-scroll/infinite-scroll';
 import { ActivityService } from '../../services/activity.service';
+import { KilometersPipe } from '../../pipes/kilometers.pipe';
 
 interface CalendarDay {
   date: Date;
@@ -14,7 +15,7 @@ interface CalendarWeek {
 }
 
 @Component({
-  imports: [InfiniteScroll],
+  imports: [InfiniteScroll, KilometersPipe],
   selector: 'app-calendar',
   styleUrl: './calendar.scss',
   templateUrl: './calendar.html',
@@ -34,17 +35,10 @@ export class Calendar {
     this.loadMore();
   }
 
-  protected distanceLabel(distance: number): string {
-    return distance.toLocaleString('en-US', {
-      maximumFractionDigits: 1,
-      minimumFractionDigits: distance > 0 && distance < 10 ? 1 : 0,
-    });
-  }
-
   protected distanceSize(distance: number): string {
     const minimumSize = 2.75;
     const maximumSize = 7;
-    const distanceAtMaximumSize = 50;
+    const distanceAtMaximumSize = 50_000;
     const normalizedDistance = Math.min(Math.max(distance, 0), distanceAtMaximumSize);
     const size =
       minimumSize +

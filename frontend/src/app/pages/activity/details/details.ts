@@ -3,6 +3,7 @@ import { Component, PipeTransform, input } from '@angular/core';
 import { Activity } from '../../../models/activity';
 import { DurationPipe } from '../../../pipes/duration.pipe';
 import { PacePipe } from '../../../pipes/pace.pipe';
+import { KilometersPipe } from '../../../pipes/kilometers.pipe';
 
 type ActivityMetric = Exclude<keyof Activity, 'id' | 'name' | 'date'>;
 
@@ -29,6 +30,7 @@ export class Details {
 
   private readonly decimalPipe = new DecimalPipe('en-US');
   private readonly durationPipe = new DurationPipe();
+  private readonly kilometersPipe = new KilometersPipe();
   private readonly pacePipe = new PacePipe();
 
   protected readonly groups: readonly DetailGroup[] = [
@@ -36,7 +38,7 @@ export class Details {
       title: null,
       fields: [
         [
-          { key: 'distance', title: 'Distance', pipe: this.decimalPipe, pipeArgs: ['1.0-2'], unit: ' km' },
+          { key: 'distance', title: 'Distance', pipe: this.kilometersPipe, pipeArgs: [] },
           { key: 'duration', title: 'Duration', pipe: this.durationPipe, pipeArgs: [true] },
           { key: 'averagePace', title: 'Average pace', pipe: this.durationPipe, pipeArgs: [] },
         ]

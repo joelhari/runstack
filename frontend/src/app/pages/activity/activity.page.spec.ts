@@ -52,7 +52,7 @@ describe('ActivityPage', () => {
                 id: 1,
                 name: 'Morning run',
                 date: '2026-11-18',
-                distance: 5,
+                distance: 5_000,
                 duration: 1_800_000,
                 averagePace: 360_000,
               }),

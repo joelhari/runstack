@@ -1,9 +1,10 @@
-import { AsyncPipe, DatePipe, DecimalPipe } from '@angular/common';
+import { AsyncPipe, DatePipe } from '@angular/common';
 import { Component, computed, DestroyRef, HostListener, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { Header } from '../../components/header/header';
 import { DurationPipe } from '../../pipes/duration.pipe';
+import { KilometersPipe } from '../../pipes/kilometers.pipe';
 import { finalize, forkJoin, map, startWith, Subject, switchMap } from 'rxjs';
 import { ActivityService } from '../../services/activity.service';
 import { ConnectApiService } from '../../services/connect-api.service';
@@ -14,7 +15,7 @@ const PAGINATION_SIZE: number = 7;
 
 
 @Component({
-  imports: [AsyncPipe, DatePipe, DecimalPipe, DurationPipe, Header, RouterLink],
+  imports: [AsyncPipe, DatePipe, DurationPipe, Header, KilometersPipe, RouterLink],
   selector: 'app-activities',
   styleUrl: './activities.page.scss',
   templateUrl: './activities.page.html',

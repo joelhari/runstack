@@ -72,7 +72,7 @@
                     {{ activity.date | date: 'mediumDate' }}
                   </time>
                 </td>
-                <td>{{ activity.distance | number: '1.0-2' }} km</td>
+                <td>{{ activity.distance | kilometers }}</td>
                 <td>{{ activity.duration | duration: true }}</td>
                 <td>{{ activity.averagePace | duration }}</td>
               </tr>

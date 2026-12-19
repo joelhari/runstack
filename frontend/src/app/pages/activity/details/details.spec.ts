@@ -16,7 +16,7 @@ describe('Details', () => {
       id: 1,
       name: 'Morning run',
       date: '2026-11-18',
-      distance: 5,
+      distance: 5_000,
       duration: 1_800_000,
       averagePace: 360_000,
     });
@@ -34,6 +34,6 @@ describe('Details', () => {
       (element) => element.textContent?.trim(),
     );
 
-    expect(values).toEqual(['5 km', '00:30:00', '06:00']);
+    expect(values).toEqual(['5.00 km', '00:30:00', '06:00']);
   });
 });
