@@ -60,7 +60,7 @@
   transform: translate(-50%, -50%);
   border: 1px solid currentColor;
   border-radius: 50%;
-  background-color: var(--bs-white, #fff);
+  background-color: var(--bs-body-bg, #fff);
 }
 
 .line-chart-background-area polygon {
